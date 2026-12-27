@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>楊智淵｜個人 AI 學習歷程網站（3×3 九宮格公開展示版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .card-hover:hover { transform: translateY(-4px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header：個人介紹與碩專班書審入口 -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="space-y-2.5">
+        <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">
+          <i class="fa-solid fa-helmet-safety"></i>
+          <span>NKUST 國立高雄科技大學 土木工程系（進修部二技）</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black tracking-tight">
+          楊智淵 <span class="text-amber-400 font-bold text-lg md:text-2xl ml-1">個人 AI 學習歷程網站</span>
+        </h1>
+        <p class="text-slate-300 max-w-2xl leading-relaxed text-sm md:text-base">
+          現任大型公共工程（捷運黃線 YC02 標）工務組專員，具化工材料碩士學歷與營建現場實務經驗。本網站整合「電腦應用實作實習」單元 1～9 之 AI 數位成果，同時作為高科大土木系碩專班（資訊與管理研究學群）之數位作品集。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <button onclick="openProfileModal()" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-id-card"></i> 個人介紹（碩專班書審資料）
+        </button>
+        <button onclick="openUnitModal(4)" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-brands fa-youtube text-rose-400"></i> 自我介紹影片
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容：3x3 九宮格 -->
+  <main class="max-w-6xl mx-auto px-6 py-8 flex-grow w-full">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-table-cells text-amber-500"></i>
+          單元 1～9 學習成果總覽（3×3 九宮格）
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">點擊任一單元卡片，皆可免登入直接檢視完整圖文、影片與互動系統。</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 self-start sm:self-auto">
+        <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+        <span>公開免登入｜個資已去識別化</span>
+      </div>
+    </div>
+
+    <!-- 3x3 Grid 容器：桌機強制 3 欄呈現標準九宮格，手機自動單欄不跑版 -->
+    <div id="gridContainer" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- 由下方 JS 自動渲染 9 張卡片 -->
+    </div>
+  </main>
+
+  <!-- 頁尾 Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 10 期末成果</p>
+      <p>RWD 響應式設計｜支援桌機與手機瀏覽</p>
+    </div>
+  </footer>
+
+  <!-- 單元詳情彈跳視窗 Modal -->
+  <div id="unitModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'unitModal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="modalBadge" class="text-xs font-bold text-amber-400 tracking-wider"></span>
+          <h3 id="modalTitle" class="text-xl font-bold mt-0.5"></h3>
+        </div>
+        <button onclick="closeUnitModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-y-auto space-y-5 text-slate-700 leading-relaxed"></div>
+      <div id="modalFooter" class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 個人介紹（碩專班書審資料）彈跳視窗 Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'profileModal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-400 tracking-wider">高科大土木系碩專班書審資料（去識別化公開版）</span>
+          <h3 class="text-xl font-bold mt-0.5">個人介紹｜楊智淵</h3>
+        </div>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 text-slate-700 leading-relaxed text-sm md:text-base">
+        <!-- 基本學經歷 -->
+        <section class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-user-tie text-amber-500"></i> 基本學經歷與專長（附表 4 要點）
+          </h4>
+          <ul class="space-y-1.5 text-sm">
+            <li><strong>學歷：</strong>國立高雄科技大學 化工材料研究所碩士；國立高雄科技大學 土木工程系進修部二技（就讀中）。</li>
+            <li><strong>現職：</strong>工信工程股份有限公司 高捷施工二處 工務組專員（高雄捷運黃線 YC02 標，負責跨單位界面協調、工期展延 EOT 分析與專案品質稽核）。</li>
+            <li><strong>曾任：</strong>同豐營造工程股份有限公司 現場工程師。</li>
+            <li><strong>報考學群：</strong>土木工程與防災科技碩士在職專班 — <strong>資訊與管理研究學群</strong>。</li>
+          </ul>
+        </section>
+
+        <!-- 自傳精華 -->
+        <section>
+          <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-amber-500"></i> 自傳精華（附表 5 要點）
+          </h4>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            具備化工材料碩士的理工分析背景與營建第一線實務經驗。在捷運統包工程工務組任職期間，深刻體會大型公共工程的痛點在於龐雜的資訊整合、跨界面協調與合約舉證。透過本學期「電腦應用實作實習」課程，實際運用 GAS、Google AI Studio 與生成式 AI 開發出 GIS 報修系統與施工日誌原型，確立以「AI 輔助營建數位轉型」為進修碩專班的核心目標。
+          </p>
+        </section>
+
+        <!-- 學習及研究計畫 -->
+        <section>
+          <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-compass-drafting text-amber-500"></i> 學習及研究計畫方向（附表 6 要點）
+          </h4>
+          <p class="text-sm text-slate-600 leading-relaxed mb-2">
+            <strong>擬研究題目：</strong>生成式 AI 與無伺服器雲端架構（Serverless）在大型公共工程工務管理與工期展延（EOT）分析之應用。
+          </p>
+          <ul class="list-disc pl-5 space-y-1 text-sm text-slate-600">
+            <li>解決工地缺失追蹤碎片化與缺乏空間座標（GIS）整合之問題。</li>
+            <li>運用 LLM 與 Agent Skills 自動梳理往來公文與會議紀錄，降低工期展延舉證工時並提升完整度。</li>
+            <li>透過公共工程去識別化案例進行實證，量化導入 AI 工具前後之管理效益。</li>
+          </ul>
+        </section>
+
+        <!-- 專業表現 -->
+        <section>
+          <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-award text-amber-500"></i> 專業表現與 AI 實作亮點
+          </h4>
+          <div class="flex flex-wrap gap-2 text-xs font-medium">
+            <span class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">高雄捷運黃線 YC02 標工務管理</span>
+            <span class="bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-full">GAS + GPS 全端報修系統</span>
+            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">AI 施工日誌與 EOT 分析技能</span>
+            <span class="bg-purple-50 text-purple-800 border border-purple-200 px-3 py-1 rounded-full">國家土木技師備考中</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex justify-end">
+        <button onclick="closeProfileModal()" class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 👇【單元資料區】之後每完成一個單元，就把連結與截圖檔名更新在這裡！
+    // 截圖統一放進同資料夾的 images/ 資料夾內（例如 images/unit1.jpg）
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 1,
+        unitTag: "單元 1",
+        unitTitle: "【單元1】AI 基礎知識",
+        workName: "《AI 基礎知識》必修證書",
+        icon: "fa-certificate",
+        color: "bg-blue-50 text-blue-600 border-blue-200",
+        summary: "完成 AI 基礎核心課程與測驗並取得必修證書，建立生成式 AI 原理與應用基礎。",
+        details: [
+          "學習大型語言模型（LLM）運作機制與提示詞基礎概念。",
+          "完課證書已轉存圖片直接內嵌展示，免登入即可檢視。"
+        ],
+        images: ["images/unit1.jpg"],
+        youtubeEmbed: "",
+        links: []
+      },
+      {
+        id: 2,
+        unitTag: "單元 2",
+        unitTitle: "【單元2】提示詞工程實作",
+        workName: "網頁版《提示詞 APP》(.html)",
+        icon: "fa-wand-magic-sparkles",
+        color: "bg-indigo-50 text-indigo-600 border-indigo-200",
+        summary: "設計工程實務專用之結構化提示詞工具，並打包為獨立互動網頁直接操作。",
+        details: [
+          "針對土木工務常見文書需求建立一鍵生成提示詞模板。",
+          "將 .html 檔放入網站資料夾，點擊下方按鈕即可直接開啟操作。"
+        ],
+        images: ["images/unit2.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟提示詞 APP", url: "./unit2.html", primary: true }
+        ]
+      },
+      {
+        id: 3,
+        unitTag: "單元 3",
+        unitTitle: "【單元3】自製 GEM / GPT",
+        workName: "AI 應用分享與客製化助理",
+        icon: "fa-robot",
+        color: "bg-purple-50 text-purple-600 border-purple-200",
+        summary: "客製化專屬 AI 助理（GEM / GPT），固定輸出格式以協助土木工程日常作業。",
+        details: [
+          "設定專屬系統指令與輸出規範，提升重複性文件處理效率。",
+          "展示實際對話與產出截圖，並提供公開分享網址。"
+        ],
+        images: ["images/unit3.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟自製 GEM / GPT", url: "#", primary: true }
+        ]
+      },
+      {
+        id: 4,
+        unitTag: "單元 4",
+        unitTitle: "【單元4】個人影音剪輯",
+        workName: "個人《影音剪輯》與圖文轉換",
+        icon: "fa-film",
+        color: "bg-rose-50 text-rose-600 border-rose-200",
+        summary: "運用 AI 輔助腳本與剪輯製作個人自我介紹影片，並將原 Word 報告轉為網頁圖文。",
+        details: [
+          "呈現個人求學歷程、營建實務經驗與學習 AI 的數位轉型願景。",
+          "使用 YouTube 嵌入碼（iframe）於本頁直接播放。"
+        ],
+        images: [],
+        // 👇 之後把這裡換成你的 YouTube 嵌入網址：https://www.youtube.com/embed/你的影片ID
+        youtubeEmbed: "",
+        links: [
+          { label: "前往 YouTube 觀看（待填入網址）", url: "#", primary: false }
+        ]
+      },
+      {
+        id: 5,
+        unitTag: "單元 5",
+        unitTitle: "【單元5】Vibe Coding 與 AI 開發工具",
+        workName: "《土木工程監工日誌 App》",
+        icon: "fa-clipboard-list",
+        color: "bg-amber-50 text-amber-600 border-amber-200",
+        summary: "透過 AI 協作開發（Vibe Coding）建置土木工程監工日誌 App，加速工地現場紀錄。",
+        details: [
+          "提供工項、出工、機具與異常事項表單，快速整理標準化施工日誌。",
+          "已部署為公開免登入頁面，點擊下方按鈕即可體驗。"
+        ],
+        images: ["images/unit5.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟監工日誌 App", url: "#", primary: true }
+        ]
+      },
+      {
+        id: 6,
+        unitTag: "單元 6",
+        unitTitle: "【單元6】資料庫平台與 GAS 實戰",
+        workName: "GIS 建築物維護通報系統",
+        icon: "fa-location-dot",
+        color: "bg-emerald-50 text-emerald-600 border-emerald-200",
+        summary: "整合 Tailwind CSS、手機 GPS 定位、Canvas 壓縮與 GAS + Google Sheets 打造全端報修系統。",
+        details: [
+          "支援手機即時抓取經緯度座標與現場拍照壓縮上傳至 Google Drive。",
+          "通報明細（外牆裂縫、管線漏水、結構剝落等）自動寫入試算表。"
+        ],
+        images: ["images/unit6.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟 GAS 通報系統", url: "#", primary: true }
+        ]
+      },
+      {
+        id: 7,
+        unitTag: "單元 7",
+        unitTitle: "【單元7】系統架構與雲端部署",
+        workName: "《土木工地管理系統》",
+        icon: "fa-sitemap",
+        color: "bg-cyan-50 text-cyan-600 border-cyan-200",
+        summary: "規劃土木工地進度與資源管理系統架構、資料庫關聯設計並完成雲端上線。",
+        details: [
+          "以網頁圖文呈現系統架構與資料庫關聯圖（ERD）截圖。",
+          "點擊下方按鈕可直接進入部署完成的管理系統。"
+        ],
+        images: ["images/unit7.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟工地管理系統", url: "#", primary: true }
+        ]
+      },
+      {
+        id: 8,
+        unitTag: "單元 8",
+        unitTitle: "【單元8】線上互動巡檢工具",
+        workName: "《自主檢查表》Bot",
+        icon: "fa-list-check",
+        color: "bg-teal-50 text-teal-600 border-teal-200",
+        summary: "建置線上互動式工程自主檢查表工具，輔助現場品管人員快速執行巡檢作業。",
+        details: [
+          "內嵌互動式網頁連結供免登入直接操作，並展示設定與巡檢畫面截圖。"
+        ],
+        images: ["images/unit8.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "線上操作自主檢查表", url: "./unit8.html", primary: true }
+        ]
+      },
+      {
+        id: 9,
+        unitTag: "單元 9",
+        unitTitle: "【單元9】技能包及 GitHub Skills",
+        workName: "Agent Skills 成果與甘特圖 App",
+        icon: "fa-cubes",
+        color: "bg-orange-50 text-orange-600 border-orange-200",
+        summary: "建立專屬 AI Agent 技能包並完成安全性掃毒檢核，同步整合工程排程甘特圖 App。",
+        details: [
+          "彙整 GitHub Skills 掃毒與呼叫執行截圖。",
+          "附上工程排程甘特圖 App 公開連結供線上檢視。"
+        ],
+        images: ["images/unit9.jpg"],
+        youtubeEmbed: "",
+        links: [
+          { label: "開啟甘特圖 App", url: "#", primary: true }
+        ]
+      }
+    ];
+
+    // 渲染 3x3 九宮格卡片
+    const gridContainer = document.getElementById("gridContainer");
+    UNITS.forEach((u) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.onclick = () => openUnitModal(u.id);
+      card.className = "card-hover text-left bg-white rounded-2xl p-5 border border-slate-200 hover:border-amber-400 hover:shadow-lg flex flex-col justify-between group focus:outline-none focus:ring-2 focus:ring-amber-400";
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl border ${u.color} text-base">
+              <i class="fa-solid ${u.icon}"></i>
+            </span>
+            <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md group-hover:bg-amber-100 group-hover:text-amber-800 transition">
+              ${u.unitTag}
+            </span>
+          </div>
+          <!-- 外層大字：單元名稱 -->
+          <h3 class="text-lg font-black text-slate-900 group-hover:text-amber-600 transition leading-snug">
+            ${u.unitTitle}
+          </h3>
+          <!-- 下方小字：作業名稱 -->
+          <p class="text-sm font-semibold text-slate-500 mt-1">
+            ${u.workName}
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500 group-hover:text-amber-600">
+          <span>檢視單元成果</span>
+          <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+        </div>
+      `;
+      gridContainer.appendChild(card);
+    });
+
+    // 開啟單元 Modal
+    function openUnitModal(id) {
+      const u = UNITS.find((item) => item.id === id);
+      if (!u) return;
+
+      document.getElementById("modalBadge").innerText = u.workName;
+      document.getElementById("modalTitle").innerText = u.unitTitle;
+
+      let bodyHtml = `<p class="text-base font-medium text-slate-800">${u.summary}</p>`;
+
+      if (u.details && u.details.length > 0) {
+        bodyHtml += `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600">` +
+          u.details.map((d) => `<li>${d}</li>`).join("") +
+          `</ul>`;
+      }
+
+      if (u.youtubeEmbed) {
+        bodyHtml += `
+          <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+            <iframe class="w-full h-full" src="${u.youtubeEmbed}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (u.id === 4) {
+        bodyHtml += `
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-400 text-sm">
+            <i class="fa-brands fa-youtube text-4xl text-rose-400 mb-2"></i>
+            <p class="font-bold text-slate-600">YouTube 自我介紹影片待嵌入</p>
+            <p class="text-xs mt-1">上傳影片後將 embed 網址填入 UNITS 陣列即可直接播放</p>
+          </div>
+        `;
+      }
+
+      if (u.images && u.images.length > 0) {
+        bodyHtml += `<div class="space-y-3">` + u.images.map((src) => `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img src="${src}" alt="${u.workName}" class="w-full h-auto object-contain max-h-[420px] mx-auto"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="hidden flex-col items-center justify-center py-8 px-4 text-center text-slate-400 text-sm">
+              <i class="fa-regular fa-image text-3xl mb-2"></i>
+              <p class="font-bold text-slate-500">預留圖片位置：${src}</p>
+              <p class="text-xs mt-1">後續將去識別化截圖存成此檔名放入 images/ 資料夾即可自動顯示</p>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+      }
+
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+
+      let footerHtml = `<button onclick="closeUnitModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-bold">關閉視窗</button><div class="flex flex-wrap gap-2">`;
+      if (u.links && u.links.length > 0) {
+        footerHtml += u.links.map((l) => {
+          const isPlaceholder = l.url === "#";
+          const cls = isPlaceholder
+            ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+            : (l.primary ? "bg-amber-500 hover:bg-amber-400 text-slate-900" : "bg-slate-800 hover:bg-slate-700 text-white");
+          const attrs = isPlaceholder ? `onclick="alert('此單元連結尚未填入，完成該單元後更新網址即可啟用！'); return false;"` : `target="_blank" rel="noopener noreferrer"`;
+          return `<a href="${l.url}" ${attrs} class="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm shadow-sm transition ${cls}">
+            <span>${l.label}</span> <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          </a>`;
+        }).join("");
+      }
+      footerHtml += `</div>`;
+      document.getElementById("modalFooter").innerHTML = footerHtml;
+
+      document.getElementById("unitModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeUnitModal() {
+      document.getElementById("unitModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+      document.getElementById("modalBody").innerHTML = "";
+    }
+
+    function openProfileModal() {
+      document.getElementById("profileModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function closeModalOnBackdrop(e, modalId) {
+      if (e.target.id === modalId) {
+        if (modalId === "unitModal") closeUnitModal();
+        if (modalId === "profileModal") closeProfileModal();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeUnitModal();
+        closeProfileModal();
+      }
+    });
+  </script>
+</body>
+</html>
