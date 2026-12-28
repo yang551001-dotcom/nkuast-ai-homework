@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元2】土木工務結構化提示詞 APP｜楊智淵</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .tpl-active {
+      background-color: #1e293b;
+      color: #ffffff;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .tpl-active .tpl-icon {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+    .tpl-active .tpl-desc {
+      color: #cbd5e1;
+    }
+    textarea::-webkit-scrollbar, pre::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    textarea::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header（與首頁風格一致） -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+    <div class="max-w-7xl mx-auto px-5 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full border border-indigo-400/30">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>單元 2｜提示詞工程實作（結構化框架：角色 × 背景 × 任務 × 格式 × 限制）</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+          土木工務結構化提示詞產生器 <span class="text-amber-400 font-bold text-lg md:text-xl ml-1">APP</span>
+        </h1>
+        <p class="text-slate-300 text-xs md:text-sm max-w-2xl">
+          專為公共工程與營建工務文書設計的互動式提示詞工具（去識別化公開版）。選擇情境模板、填寫摘要並勾選規範，即可一鍵產出可直接貼給 Gemini / ChatGPT / Claude 的高品質指令。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2 rounded-lg text-sm transition">
+          <i class="fa-solid fa-arrow-left text-amber-400"></i> 返回九宮格首頁
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主體內容 -->
+  <main class="max-w-7xl mx-auto px-5 py-7 flex-grow w-full space-y-6">
+
+    <!-- 步驟一：選擇情境模板 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">1</span>
+          選擇工務文書情境模板
+        </h2>
+        <span class="text-xs text-slate-500">點擊切換後，下方參數與範例將自動對應更新</span>
+      </div>
+      <div id="templateGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- 由 JS 渲染 6 個模板 -->
+      </div>
+    </section>
+
+    <!-- 步驟二 & 步驟三：左右分欄 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左欄：參數設定表單 -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">2</span>
+            填入條件與情境細節
+          </h2>
+          <button type="button" onclick="fillExample()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-bolt"></i> 一鍵填入範例
+          </button>
+        </div>
+
+        <!-- 任務目標（可微調） -->
+        <div>
+          <label for="roleInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            AI 角色定位（Role）
+          </label>
+          <input id="roleInput" type="text" oninput="renderPrompt()"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400" />
+        </div>
+
+        <!-- 核心資料 / 情境輸入 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="contextInput" class="text-xs font-bold text-slate-700">
+              案件背景與原始重點（Context）
+            </label>
+            <button type="button" onclick="clearContext()" class="text-xs text-slate-400 hover:text-rose-500 transition">
+              <i class="fa-regular fa-trash-can"></i> 清空
+            </button>
+          </div>
+          <textarea id="contextInput" rows="5" oninput="renderPrompt()"
+            placeholder="請貼上零散重點、會議筆記或要處理的工程狀況（提示：公開場合請勿輸入機密合約金額或真實個資）..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400"></textarea>
+        </div>
+
+        <!-- 溝通對象 & 輸出格式 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="audienceSelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+              溝通對象與語氣（Tone）
+            </label>
+            <select id="audienceSelect" onchange="renderPrompt()"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="業主／監造單位（正式嚴謹、客觀具依據）">業主／監造單位（正式嚴謹）</option>
+              <option value="跨標界面或下包廠商（明確直接、聚焦責任與期程）">界面／下包廠商（明確直接）</option>
+              <option value="專案主管簡報（精煉扼要、結論先行）">專案主管簡報（結論先行）</option>
+              <option value="周邊居民／里長（白話友善、同理透明）">居民／里長（白話友善）</option>
+              <option value="工程同儕／學術報告（專業清晰、具邏輯架構）">同儕／學術報告（專業清晰）</option>
+            </select>
+          </div>
+          <div>
+            <label for="formatSelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+              指定輸出格式（Format）
+            </label>
+            <select id="formatSelect" onchange="renderPrompt()"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="標準公文格式（含「主旨、說明、擬辦」）">標準公文（主旨／說明／擬辦）</option>
+              <option value="Markdown 表格（含項目、責任單位、期限、狀態）">Markdown 追蹤表格</option>
+              <option value="結論先行 + 分層條列式重點">結論先行 + 條列重點</option>
+              <option value="檢核清單（附勾選框與風險燈號）">現場檢核清單（Checklist）</option>
+              <option value="一頁式報告大綱（背景、分析、對策、預期效益）">報告大綱結構</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 進階約束條件 -->
+        <div>
+          <span class="block text-xs font-bold text-slate-700 mb-2">品質約束與進階技巧（Constraints）</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="嚴禁捏造未提供的數據、日期、函號或法條編號；資訊不足處請以「【待確認】」標註。" checked onchange="renderPrompt()" />
+              <span>嚴禁捏造數據，缺漏處標【待確認】</span>
+            </label>
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="一律使用繁體中文與臺灣公共工程慣用術語（例如：監造、承商、工期展延、自主檢查、界面協調）。" checked onchange="renderPrompt()" />
+              <span>臺灣公共工程繁體中文術語</span>
+            </label>
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="在回答最後補充「潛在風險與建議補齊文件」清單，最多 3 點。" checked onchange="renderPrompt()" />
+              <span>文末補充潛在風險與補件建議</span>
+            </label>
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="正式撰寫前，先用一句話確認你的判斷邏輯，再依步驟（Step-by-step）推理產出內容。" onchange="renderPrompt()" />
+              <span>啟用思維鏈（Step-by-Step）</span>
+            </label>
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="若我的輸入缺少關鍵前置資訊，請先條列 3 個以內的澄清問題，待我補充後再產出最終版本。" onchange="renderPrompt()" />
+              <span>資訊不足時先反問澄清問題</span>
+            </label>
+            <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" class="constraint-cb mt-0.5 accent-amber-500" value="整體篇幅精簡控制在 400～600 字內，避免冗長客套語，直接切入核心。" onchange="renderPrompt()" />
+              <span>精簡字數（約 400～600 字）</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄：即時產出預覽 -->
+      <section class="lg:col-span-6 bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 p-5 shadow-md space-y-4 lg:sticky lg:top-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+          <h2 class="text-base font-black text-white flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">3</span>
+            即時生成結構化提示詞
+          </h2>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="charCount">0 字</span>
+            <span>·</span>
+            <span id="estTokens">約 0 tokens</span>
+          </div>
+        </div>
+
+        <!-- 結構元素標籤列 -->
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+          <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30"># Role 角色</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"># Context 背景</span>
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30"># Task 任務</span>
+          <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30"># Format 格式</span>
+          <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30"># Constraints 限制</span>
+        </div>
+
+        <!-- 預覽輸出框 -->
+        <pre id="promptOutput" class="bg-slate-950 border border-slate-700 rounded-xl p-4 text-xs md:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed max-h-[420px] overflow-y-auto font-mono"></pre>
+
+        <!-- 操作按鈕群 -->
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" id="copyBtn" onclick="copyPrompt()" class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black px-4 py-2.5 rounded-xl text-sm transition shadow">
+            <i class="fa-regular fa-copy"></i> 一鍵複製提示詞
+          </button>
+          <button type="button" onclick="saveToHistory()" class="inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3.5 py-2.5 rounded-xl text-sm transition">
+            <i class="fa-regular fa-bookmark text-amber-400"></i> 收藏
+          </button>
+          <button type="button" onclick="downloadPrompt()" class="inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3.5 py-2.5 rounded-xl text-sm transition">
+            <i class="fa-solid fa-download text-emerald-400"></i> 下載 .txt
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-indigo-400"></i>
+          本工具為純前端靜態網頁（無後端伺服器），輸入資料與收藏清單僅儲存在您的瀏覽器本機，安全且免登入。
+        </p>
+      </section>
+    </div>
+
+    <!-- 收藏紀錄區（localStorage） -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-bookmark text-amber-500"></i>
+          我的常用提示詞收藏（本機儲存）
+        </h2>
+        <button type="button" id="clearHistoryBtn" onclick="clearHistory()" class="text-xs text-slate-400 hover:text-rose-500 hidden">
+          <i class="fa-regular fa-trash-can"></i> 清空全部
+        </button>
+      </div>
+      <div id="historyList" class="text-sm text-slate-500">
+        目前尚無收藏紀錄。設定好喜歡的組合後，點擊右側「收藏」即可快速留存重複使用。
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+    <div class="max-w-7xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 2 提示詞 APP</p>
+      <p>純前端 RWD 網頁｜公開免登入・去識別化示範</p>
+    </div>
+  </footer>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/60 flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">已複製到剪貼簿</span>
+  </div>
+
+  <script>
+    const TEMPLATES = [
+      {
+        id: "letter",
+        name: "工程公文／函復草擬",
+        icon: "fa-file-signature",
+        desc: "正式函文、澄清回覆與履約往來",
+        role: "具備 15 年以上臺灣公共工程經驗的資深工務主管與合約文書顧問",
+        task: "根據提供的背景資訊，草擬一份邏輯嚴謹、立場穩健且符合臺灣公共工程實務的正式公文或函復內容。",
+        defaultFormat: "標準公文格式（含「主旨、說明、擬辦」）",
+        defaultAudience: "業主／監造單位（正式嚴謹、客觀具依據）",
+        example: "案情：A標段某處連續壁開挖前，現場發現既有未標示之地下管線（位置鄰近工區東側圍籬），已立即暫停該區段開挖並通報管線權責單位會勘。
+需求：擬函報監造單位及業主備查，說明停工處置、安全維護措施，並建請協調管線單位限期確認遷移時程，後續將視影響情形依法保留工期檢討權益。"
+      },
+      {
+        id: "minutes",
+        name: "會議紀錄與追蹤表",
+        icon: "fa-clipboard-check",
+        desc: "雜亂筆記秒轉決議與責任期限表",
+        role: "精通公共工程進度管制的專案會議秘書",
+        task: "將下列雜亂的會議速記梳理去蕪存菁，區分「已定案決議」、「待辦追蹤事項（含主責單位與期限）」與「待釐清議題」。",
+        defaultFormat: "Markdown 表格（含項目、責任單位、期限、狀態）",
+        defaultAudience: "專案主管簡報（精煉扼要、結論先行）",
+        example: "12/28 工務協調會速記：
+- 機電標詢問變電站基礎預留孔圖面，土木組承諾本週五前提供最新版供確認。
+- 排水明溝施工順序需與軌道單位介面確認，預計下週二邀集現場會勘。
+- 下月交通維持改道計畫尚未核定，業主提醒需提早 2 週送審避免卡到要徑。
+- 現場夜間照明亮度不足，品管要求下包明日前補裝 2 組照明設備。"
+      },
+      {
+        id: "interface",
+        name: "跨標界面協調備忘",
+        icon: "fa-diagram-project",
+        desc: "釐清土建、機電、軌道責任邊界",
+        role: "大型捷運及公共工程界面協調經理（Interface Manager）",
+        task: "整理跨標工程的界面衝突點，明確區分雙方權責邊界、圖面確認項目、建議協調方案與對要徑工期之影響。",
+        defaultFormat: "結論先行 + 分層條列式重點",
+        defaultAudience: "跨標界面或下包廠商（明確直接、聚焦責任與期程）",
+        example: "衝突點：土建區段已完成二次混凝土襯砌及排水溝開溝位置預留，但後續軌道標提出浮動式道床排水銜接高程需下修 5 公分。
+待協調事項：請雙方釐清設計圖版次差異、確認是否影響既有結構保護層厚度，以及後續敲除或修改界面之費用與工期權責歸屬。"
+      },
+      {
+        id: "eot",
+        name: "工期展延（EOT）論述",
+        icon: "fa-calendar-xmark",
+        desc: "整理不可歸責事件、因果與佐證架構",
+        role: "專精臺灣政府採購法與營建工程索賠的工期展延（EOT）分析顧問",
+        task: "依據提供的事件經過，協助建立具說服力的工期展延分析大綱，包含事件性質歸類、不可歸責理由、要徑影響因果鏈與建議必附佐證文件清單。",
+        defaultFormat: "一頁式報告大綱（背景、分析、對策、預期效益）",
+        defaultAudience: "業主／監造單位（正式嚴謹、客觀具依據）",
+        example: "事件概述：原訂於某路段進行路面開挖與管線遷改作業，惟因連續豪雨達停工標準累計 3 日，加上地下發現未載明之廢棄基礎結構需額外辦理會勘與破碎清除，導致該要徑作業無法如期展開，共影響關鍵作業 8 個日曆天。"
+      },
+      {
+        id: "capa",
+        name: "缺失改善回覆（CAPA）",
+        icon: "fa-helmet-safety",
+        desc: "查核缺失之原因分析與預防再發",
+        role: "公共工程品質管理工程師（具品管人員訓練背景）",
+        task: "針對施工查核或監造抽查缺失，撰寫結構完整的改善回覆說明，包含「立即矯正措施」、「根本原因分析」與「預防再發機制」，並提醒應附之改善前中後照片要點。",
+        defaultFormat: "檢核清單（附勾選框與風險燈號）",
+        defaultAudience: "業主／監造單位（正式嚴謹、客觀具依據）",
+        example: "缺失內容：工區出入口防溢座高度略顯不足且洗車台沉砂池淤泥未及時清淤，易造成車輪夾帶泥沙污染聯外道路。
+現場已做：當日已完成沉砂池清淤及加高防溢擋板，並加派人員每 4 小時巡查。"
+      },
+      {
+        id: "report",
+        name: "施工日誌／週報彙整",
+        icon: "fa-chart-line",
+        desc: "零散進度轉化主管易讀重點週報",
+        role: "熟悉公共工程進度匯報與數據視覺化文字表達的資深工務工程師",
+        task: "將下列零散的日報／工地紀錄改寫成主管 30 秒內能掌握的重點摘要，包含「本週主要進展」、「進度落後風險預警」與「下週重點工作」。",
+        defaultFormat: "結論先行 + 分層條列式重點",
+        defaultAudience: "專案主管簡報（精煉扼要、結論先行）",
+        example: "本週紀錄：
+- A區鋼筋綁紮完成 85%，模板組立進度 60%，預計週五查驗。
+- 週三下午陣雨停工 2 小時，已通知混凝土廠調整澆置排程。
+- 夜間吊裝作業申請已核准，預計下週二至週四施作。
+- 近期周邊民眾反映施工噪音，已加強隔音布設置並控管大型機具時段。"
+      }
+    ];
+
+    let activeTemplateId = TEMPLATES[0].id;
+    const STORAGE_KEY = "unit2_prompt_app_favorites_v1";
+
+    function init() {
+      renderTemplates();
+      selectTemplate(TEMPLATES[0].id, false);
+      renderHistory();
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templateGrid");
+      grid.innerHTML = TEMPLATES.map((t) => `
+        <button type="button" id="tpl-${t.id}" onclick="selectTemplate('${t.id}', true)"
+          class="text-left rounded-xl border border-slate-200 bg-slate-50 hover:border-amber-400 p-3.5 transition flex items-start gap-3">
+          <span class="tpl-icon shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white border border-slate-200 text-indigo-600 text-sm">
+            <i class="fa-solid ${t.icon}"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">${t.name}</div>
+            <div class="tpl-desc text-xs text-slate-500 mt-0.5 line-clamp-1">${t.desc}</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function selectTemplate(id, fillDefaultExample) {
+      activeTemplateId = id;
+      const tpl = TEMPLATES.find((t) => t.id === id);
+      if (!tpl) return;
+
+      document.querySelectorAll("#templateGrid > button").forEach((btn) => {
+        btn.classList.remove("tpl-active");
+        btn.classList.add("bg-slate-50", "border-slate-200");
+      });
+      const activeBtn = document.getElementById(`tpl-${id}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("bg-slate-50", "border-slate-200");
+        activeBtn.classList.add("tpl-active");
+      }
+
+      document.getElementById("roleInput").value = tpl.role;
+      document.getElementById("audienceSelect").value = tpl.defaultAudience;
+      document.getElementById("formatSelect").value = tpl.defaultFormat;
+
+      if (fillDefaultExample || !document.getElementById("contextInput").value.trim()) {
+        document.getElementById("contextInput").value = tpl.example;
+      }
+
+      renderPrompt();
+    }
+
+    function fillExample() {
+      const tpl = TEMPLATES.find((t) => t.id === activeTemplateId);
+      if (!tpl) return;
+      document.getElementById("contextInput").value = tpl.example;
+      renderPrompt();
+      showToast("已帶入該情境示範內容");
+    }
+
+    function clearContext() {
+      document.getElementById("contextInput").value = "";
+      renderPrompt();
+    }
+
+    function buildPromptText() {
+      const tpl = TEMPLATES.find((t) => t.id === activeTemplateId);
+      const role = document.getElementById("roleInput").value.trim() || tpl.role;
+      const context = document.getElementById("contextInput").value.trim() || "（請在此貼上您的案件背景、數據或會議筆記重點）";
+      const audience = document.getElementById("audienceSelect").value;
+      const format = document.getElementById("formatSelect").value;
+      const constraints = Array.from(document.querySelectorAll(".constraint-cb:checked")).map((cb) => cb.value);
+
+      let prompt = `# Role（角色設定）
+你是一位${role}。
+
+`;
+      prompt += `# Context（背景與原始資訊）
+${context}
+
+`;
+      prompt += `# Task（核心任務）
+${tpl.task}
+
+`;
+      prompt += `# Audience & Tone（溝通對象與語氣）
+- 目標對象與語氣：${audience}
+
+`;
+      prompt += `# Output Format（輸出格式）
+- 請採用：${format}
+
+`;
+      if (constraints.length > 0) {
+        prompt += `# Constraints（限制條件與品質規範）
+`;
+        constraints.forEach((c, idx) => {
+          prompt += `${idx + 1}. ${c}
+`;
+        });
+      }
+      return prompt.trim();
+    }
+
+    function renderPrompt() {
+      const text = buildPromptText();
+      document.getElementById("promptOutput").textContent = text;
+      const charLen = text.length;
+      const estTokens = Math.max(1, Math.round(charLen * 0.75));
+      document.getElementById("charCount").textContent = `${charLen} 字`;
+      document.getElementById("estTokens").textContent = `約 ${estTokens} tokens`;
+    }
+
+    function copyPrompt() {
+      const text = buildPromptText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("已複製提示詞，可直接貼到 AI 對話框！");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("已複製提示詞，可直接貼到 AI 對話框！");
+    }
+
+    function downloadPrompt() {
+      const tpl = TEMPLATES.find((t) => t.id === activeTemplateId);
+      const text = buildPromptText();
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `prompt-${tpl.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已下載 .txt 檔案");
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory() {
+      const tpl = TEMPLATES.find((t) => t.id === activeTemplateId);
+      const text = buildPromptText();
+      const items = getHistory();
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      items.unshift({
+        id: Date.now(),
+        title: tpl.name,
+        time: timeStr,
+        text: text
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+      renderHistory();
+      showToast("已收藏至本機常用紀錄");
+    }
+
+    function renderHistory() {
+      const items = getHistory();
+      const container = document.getElementById("historyList");
+      const clearBtn = document.getElementById("clearHistoryBtn");
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500">目前尚無收藏紀錄。設定好喜歡的組合後，點擊右側「收藏」即可快速留存重複使用。</p>`;
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + items.map((item) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900 text-xs">${item.title}</span>
+            <span class="text-[11px] text-slate-400">${item.time}</span>
+          </div>
+          <p class="text-xs text-slate-600 line-clamp-2 whitespace-pre-wrap">${item.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="copySaved(${item.id})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">複製</button>
+            <button type="button" onclick="deleteSaved(${item.id})" class="text-xs text-slate-400 hover:text-rose-500">刪除</button>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function copySaved(id) {
+      const item = getHistory().find((x) => x.id === id);
+      if (!item) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(item.text).then(() => showToast("已複製收藏的提示詞"));
+      } else {
+        fallbackCopy(item.text);
+      }
+    }
+
+    function deleteSaved(id) {
+      const items = getHistory().filter((x) => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast("已清空收藏紀錄");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
