@@ -278,19 +278,19 @@
       {
         id: 7,
         unitTag: "單元 7",
-        unitTitle: "【單元7】系統架構與雲端部署",
+        unitTitle: "【單元7】AI Agent 的世界",
         workName: "《土木工地管理系統》",
         icon: "fa-sitemap",
         color: "bg-cyan-50 text-cyan-600 border-cyan-200",
-        summary: "規劃土木工地進度與資源管理系統架構、資料庫關聯設計並完成雲端上線。",
+        summary: "運用 AI Agent 打造《土木工地日常行政與材料進出貨管理系統》，整合四大模組與關聯式資料庫（vendors + materials_log + admin_records）。",
         details: [
-          "以網頁圖文呈現系統架構與資料庫關聯圖（ERD）截圖。",
-          "點擊下方按鈕可直接進入部署完成的管理系統。"
+          "四大核心模組：材料進出貨與低庫存紅燈警示、協力廠商名錄、進貨單據與廠商對應請款查詢、日常零用金／小型機具租借登記。",
+          "支援網頁直接 CRUD（新增、查詢、修改、刪除），免登入展示版使用 localStorage 模擬關聯資料庫運作，並附上完整專案包（含 SQLite .db 與 Flask app.py）。"
         ],
         images: ["images/unit7.jpg"],
         youtubeEmbed: "",
         links: [
-          { label: "開啟工地管理系統", url: "#", primary: true }
+          { label: "開啟工地管理系統", url: "./unit7.html", primary: true }
         ]
       },
       {
@@ -313,7 +313,7 @@
       {
         id: 9,
         unitTag: "單元 9",
-        unitTitle: "【單元9】技能包及 GitHub Skills",
+        unitTitle: "【單元9】技能包與 GitHub",
         workName: "Agent Skills 成果與甘特圖 App",
         icon: "fa-cubes",
         color: "bg-orange-50 text-orange-600 border-orange-200",
@@ -348,7 +348,7 @@
             </span>
           </div>
           <!-- 外層大字：單元名稱 -->
-          <h3 class="text-lg font-black text-slate-900 group-hover:text-amber-600 transition leading-snug">
+          <h3 class="text-base lg:text-[17px] font-black text-slate-900 group-hover:text-amber-600 transition leading-snug">
             ${u.unitTitle}
           </h3>
           <!-- 下方小字：作業名稱 -->

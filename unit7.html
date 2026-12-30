@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元7】AI Agent 的世界｜土木工地日常行政與材料進出貨管理系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .tab-active { background-color: #0891b2; color: #fff; border-color: #0891b2; }
+    .tab-inactive { background-color: #ffffff; color: #475569; border-color: #e2e8f0; }
+    .tab-inactive:hover { background-color: #f8fafc; color: #0f172a; }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+    }
+    .low-stock-pulse { animation: pulse-red 2s infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-cyan-500">
+    <div class="max-w-7xl mx-auto px-6 py-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 bg-cyan-500/20 text-cyan-200 text-xs font-bold px-3 py-1 rounded-full border border-cyan-400/30">
+          <i class="fa-solid fa-sitemap"></i>
+          <span>單元 7｜AI Agent 的世界（免登入公開展示版）</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+          土木工地日常行政與材料進出貨管理系統
+        </h1>
+        <p class="text-slate-300 max-w-3xl text-sm leading-relaxed">
+          整合四大實務模組與關聯式資料庫（<code>vendors</code> 廠商表 + <code>materials_log</code> 材料進出貨表 + <code>admin_records</code> 零用金／機具表）。支援網頁即時新增、查詢、修改、刪除（CRUD）與低庫存紅燈警示。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-table-cells text-amber-400"></i> 返回九宮格首頁
+        </a>
+        <button onclick="resetDemoData()" class="inline-flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-rotate-left"></i> 重置展示資料
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-7 flex-grow w-full space-y-6">
+
+    <!-- 儀表板 KPI 摘要 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-500">管理材料品項</p>
+          <p id="kpiMaterials" class="text-2xl font-black text-slate-900">0</p>
+        </div>
+      </div>
+
+      <div id="kpiLowStockCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+        <div id="kpiLowStockIcon" class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-500">庫存不足警示</p>
+          <p id="kpiLowStock" class="text-2xl font-black text-rose-600">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-handshake"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-500">協力廠商總數</p>
+          <p id="kpiVendors" class="text-2xl font-black text-slate-900">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-500">零用金／租借紀錄</p>
+          <p id="kpiAdmin" class="text-2xl font-black text-slate-900">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 公開免登入提示 -->
+    <div class="bg-cyan-50 border border-cyan-200 rounded-xl px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-cyan-950">
+      <i class="fa-solid fa-database text-cyan-600 text-base mt-0.5 shrink-0"></i>
+      <p class="leading-relaxed">
+        <strong>免登入互動資料庫說明：</strong>本公開網頁版使用瀏覽器 <code>localStorage</code> 模擬關聯式資料庫（已去識別化），所有新增、修改、刪除操作皆會即時更新庫存與廠商關聯查詢。完整本機專案包（含 <code>site_admin.db</code> SQLite 單一檔案資料庫與 Python Flask <code>app.py</code>）已一併產出供作業繳交使用。
+      </p>
+    </div>
+
+    <!-- 功能分頁導覽 -->
+    <nav class="flex flex-wrap gap-2" role="tablist">
+      <button id="tab-materials" onclick="switchTab('materials')" class="tab-active px-4 py-2.5 rounded-xl border text-sm font-bold transition inline-flex items-center gap-2">
+        <i class="fa-solid fa-cubes"></i> 1. 材料進出貨管理
+      </button>
+      <button id="tab-vendors" onclick="switchTab('vendors')" class="tab-inactive px-4 py-2.5 rounded-xl border text-sm font-bold transition inline-flex items-center gap-2">
+        <i class="fa-solid fa-address-book"></i> 2. 協力廠商名錄
+      </button>
+      <button id="tab-lookup" onclick="switchTab('lookup')" class="tab-inactive px-4 py-2.5 rounded-xl border text-sm font-bold transition inline-flex items-center gap-2">
+        <i class="fa-solid fa-link"></i> 3. 進貨單據與廠商對應
+      </button>
+      <button id="tab-admin" onclick="switchTab('admin')" class="tab-inactive px-4 py-2.5 rounded-xl border text-sm font-bold transition inline-flex items-center gap-2">
+        <i class="fa-solid fa-screwdriver-wrench"></i> 4. 零用金／機具租借
+      </button>
+      <button id="tab-erd" onclick="switchTab('erd')" class="tab-inactive px-4 py-2.5 rounded-xl border text-sm font-bold transition inline-flex items-center gap-2">
+        <i class="fa-solid fa-diagram-project"></i> 資料庫架構 (ERD)
+      </button>
+    </nav>
+
+    <!-- 模組 1：材料進出貨管理 -->
+    <section id="panel-materials" class="space-y-6">
+      <!-- 庫存彙總與紅燈警示 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-traffic-light text-cyan-600"></i> 即時材料庫存狀態（低於安全庫存自動亮紅燈）
+          </h2>
+          <span class="text-xs text-slate-500">公式：目前庫存 = 累計進貨 - 累計領料</span>
+        </div>
+        <div id="inventorySummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+
+      <!-- 材料進出貨 CRUD -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-check text-cyan-400"></i> 材料進出貨紀錄（materials_log）
+          </h2>
+          <div class="flex items-center gap-2">
+            <button onclick="openMaterialModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> 新增進出貨紀錄
+            </button>
+            <button onclick="exportCSV('materials')" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i> 匯出 CSV
+            </button>
+          </div>
+        </div>
+        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between bg-slate-50">
+          <input id="matSearch" type="text" oninput="renderMaterialsTable()" placeholder="搜尋材料名稱、備註或單據編號..." class="w-full sm:w-72 rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <select id="matFilter" onchange="renderMaterialsTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="all">全部類別（進貨＋領料）</option>
+            <option value="IN">僅看進貨 (IN)</option>
+            <option value="OUT">僅看領料 (OUT)</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left min-w-[780px]">
+            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-bold">單號／日期</th>
+                <th class="px-4 py-2.5 font-bold">材料名稱</th>
+                <th class="px-4 py-2.5 font-bold">類型</th>
+                <th class="px-4 py-2.5 font-bold text-right">數量</th>
+                <th class="px-4 py-2.5 font-bold text-right">單價 (NT$)</th>
+                <th class="px-4 py-2.5 font-bold">供貨廠商 (外鍵關聯)</th>
+                <th class="px-4 py-2.5 font-bold">請款對帳</th>
+                <th class="px-4 py-2.5 font-bold text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="materialsTableBody" class="divide-y divide-slate-100 text-slate-700 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 2：協力廠商名錄 -->
+    <section id="panel-vendors" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-address-book text-emerald-400"></i> 協力廠商名錄與聯絡網（vendors）
+          </h2>
+          <button onclick="openVendorModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> 新增協力廠商
+          </button>
+        </div>
+        <div class="p-4 border-b border-slate-100 bg-slate-50">
+          <input id="vendorSearch" type="text" oninput="renderVendorsTable()" placeholder="搜尋廠商名稱、工種、統編或聯絡人..." class="w-full sm:w-80 rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left min-w-[760px]">
+            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-bold">廠商編號</th>
+                <th class="px-4 py-2.5 font-bold">廠商名稱</th>
+                <th class="px-4 py-2.5 font-bold">工種分類</th>
+                <th class="px-4 py-2.5 font-bold">聯絡人／電話</th>
+                <th class="px-4 py-2.5 font-bold">統一編號</th>
+                <th class="px-4 py-2.5 font-bold text-center">配合評價</th>
+                <th class="px-4 py-2.5 font-bold text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="vendorsTableBody" class="divide-y divide-slate-100 text-slate-700 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 3：進貨單據與廠商對應查詢 -->
+    <section id="panel-lookup" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 py-3.5">
+            <h2 class="font-bold text-sm flex items-center gap-2">
+              <i class="fa-solid fa-magnifying-glass text-amber-400"></i> 點選任一進貨單據查詢關聯廠商
+            </h2>
+          </div>
+          <div id="lookupList" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
+        </div>
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-link text-cyan-600"></i> 跨表關聯查詢結果（JOIN vendors ON vendor_id）
+          </h3>
+          <div id="lookupDetail" class="text-sm text-slate-600">
+            <p class="text-slate-400 py-12 text-center">請從左側列表點選任一筆材料進貨單據，系統將自動帶出對應的協力廠商資訊、單價小計與請款對帳狀態。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 4：日常行政零用金 / 機具租借登記 -->
+    <section id="panel-admin" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-screwdriver-wrench text-amber-400"></i> 日常行政零用金／小型機具租借登記（admin_records）
+          </h2>
+          <div class="flex items-center gap-2">
+            <button onclick="openAdminModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> 新增登記
+            </button>
+            <button onclick="exportCSV('admin')" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i> 匯出 CSV
+            </button>
+          </div>
+        </div>
+        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 items-center justify-between bg-slate-50">
+          <select id="adminFilter" onchange="renderAdminTable()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="all">全部類別</option>
+            <option value="零用金">僅看日常零用金</option>
+            <option value="機具租借">僅看小型機具租借</option>
+          </select>
+          <p id="pettyTotalLabel" class="text-xs font-bold text-slate-700"></p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left min-w-[740px]">
+            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-bold">日期</th>
+                <th class="px-4 py-2.5 font-bold">類別</th>
+                <th class="px-4 py-2.5 font-bold">項目名稱</th>
+                <th class="px-4 py-2.5 font-bold text-right">金額 (NT$)</th>
+                <th class="px-4 py-2.5 font-bold">經辦／借用人</th>
+                <th class="px-4 py-2.5 font-bold">狀態</th>
+                <th class="px-4 py-2.5 font-bold text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-100 text-slate-700 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 5：資料庫架構 (ERD) 與截圖預留區 -->
+    <section id="panel-erd" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-cyan-600"></i> 關聯式資料庫結構設計（SQLite: site_admin.db）
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">透過外鍵（Foreign Key）<code>materials_log.vendor_id → vendors.vendor_id</code> 建立一對多關聯，確保進貨單據與協力廠商資料一致性。</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 overflow-hidden">
+            <div class="bg-emerald-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+              <span>vendors（協力廠商表）</span><span>PK: vendor_id</span>
+            </div>
+            <ul class="p-4 space-y-1.5 font-mono text-slate-700">
+              <li><strong>vendor_id</strong> TEXT (PK)</li>
+              <li>name TEXT (廠商名稱)</li>
+              <li>trade TEXT (工種分類)</li>
+              <li>contact_person TEXT</li>
+              <li>phone TEXT</li>
+              <li>tax_id TEXT (統一編號)</li>
+              <li>rating INTEGER (1-5 星)</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 overflow-hidden">
+            <div class="bg-cyan-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+              <span>materials_log（進出貨表）</span><span>FK: vendor_id</span>
+            </div>
+            <ul class="p-4 space-y-1.5 font-mono text-slate-700">
+              <li><strong>id</strong> INTEGER (PK)</li>
+              <li>doc_no TEXT (單據編號)</li>
+              <li>log_date TEXT</li>
+              <li>material_name TEXT</li>
+              <li>tx_type TEXT (IN / OUT)</li>
+              <li>qty REAL / unit TEXT</li>
+              <li>unit_price REAL</li>
+              <li><strong>vendor_id</strong> TEXT (FK → vendors)</li>
+              <li>billing_status TEXT (已請款/待請款)</li>
+            </ul>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/40 overflow-hidden">
+            <div class="bg-amber-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+              <span>admin_records（行政／機具表）</span><span>PK: id</span>
+            </div>
+            <ul class="p-4 space-y-1.5 font-mono text-slate-700">
+              <li><strong>id</strong> INTEGER (PK)</li>
+              <li>record_date TEXT</li>
+              <li>category TEXT (零用金/機具租借)</li>
+              <li>item_name TEXT</li>
+              <li>amount REAL</li>
+              <li>handler TEXT (經辦／借用人)</li>
+              <li>status TEXT (已結清/借出中/已歸還)</li>
+              <li>note TEXT</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 預留截圖 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900">作業實機／操作說明書截圖預留區（images/unit7.jpg）</h3>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img
+            src="./images/unit7.jpg"
+            alt="土木工地日常行政與材料進出貨管理系統截圖"
+            class="w-full h-auto object-contain max-h-[380px] mx-auto"
+            onerror="if(!this.dataset.triedJpeg){this.dataset.triedJpeg='1';this.src='./images/unit7.jpeg';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');}"
+          />
+          <div class="hidden flex-col items-center justify-center py-10 px-4 text-center text-slate-400 text-sm">
+            <i class="fa-regular fa-image text-3xl mb-2"></i>
+            <p class="font-bold text-slate-500">預留截圖位置：./images/unit7.jpg</p>
+            <p class="text-xs mt-1">若將畫面截圖放入 images/ 資料夾，此處將自動顯示</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 7《AI Agent 的世界》</p>
+      <p>公開免登入互動展示｜去識別化模擬資料</p>
+    </div>
+  </footer>
+
+  <!-- Modal 1: 新增/編輯材料進出貨 -->
+  <div id="materialModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="materialModalTitle" class="font-bold text-sm">新增材料進出貨紀錄</h3>
+        <button onclick="closeModal('materialModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveMaterial(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="matEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">日期</label>
+            <input id="matDate" type="date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">進出貨類型</label>
+            <select id="matType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="IN">進貨 (IN)</option>
+              <option value="OUT">領料 (OUT)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">材料名稱</label>
+            <select id="matName" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="水泥 (包)">水泥 (包)</option>
+              <option value="鋼筋 SD420W (噸)">鋼筋 SD420W (噸)</option>
+              <option value="砂石 (立方米)">砂石 (立方米)</option>
+              <option value="清水模板 (片)">清水模板 (片)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">數量</label>
+            <input id="matQty" type="number" step="0.1" min="0.1" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">單價 (NT$)</label>
+            <input id="matPrice" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">關聯協力廠商</label>
+            <select id="matVendor" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">請款對帳狀態</label>
+            <select id="matBilling" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="待請款">待請款</option>
+              <option value="已請款">已請款</option>
+              <option value="不適用">不適用（領料）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">備註</label>
+            <input id="matNote" type="text" placeholder="工區或車次說明" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('materialModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">儲存紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: 新增/編輯協力廠商 -->
+  <div id="vendorModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="vendorModalTitle" class="font-bold text-sm">新增協力廠商</h3>
+        <button onclick="closeModal('vendorModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveVendor(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="vendorEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">廠商名稱</label>
+            <input id="vName" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">工種分類</label>
+            <select id="vTrade" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="鋼構/鋼筋">鋼構/鋼筋</option>
+              <option value="泥作/建材">泥作/建材</option>
+              <option value="模板/木工">模板/木工</option>
+              <option value="水電/機電">水電/機電</option>
+              <option value="砂石/土方">砂石/土方</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">聯絡人</label>
+            <input id="vContact" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">聯絡電話（示意）</label>
+            <input id="vPhone" type="text" required placeholder="09XX-XXX-XXX" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">統一編號（示意）</label>
+            <input id="vTaxId" type="text" maxlength="8" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">配合評價</label>
+            <select id="vRating" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4" selected>★★★★☆ (4)</option>
+              <option value="3">★★★☆☆ (3)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('vendorModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">儲存廠商</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: 新增/編輯零用金與機具租借 -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="adminModalTitle" class="font-bold text-sm">新增零用金／機具租借登記</h3>
+        <button onclick="closeModal('adminModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveAdmin(event)" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="adminEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">日期</label>
+            <input id="aDate" type="date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">類別</label>
+            <select id="aCat" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="零用金">零用金</option>
+              <option value="機具租借">機具租借</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">項目名稱</label>
+          <input id="aItem" type="text" required placeholder="例如：工地便當費／夯實機租借" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">金額 (NT$)</label>
+            <input id="aAmount" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">經辦／借用人</label>
+            <input id="aHandler" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">狀態</label>
+            <select id="aStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="已結清">已結清</option>
+              <option value="借出中">借出中</option>
+              <option value="已歸還">已歸還</option>
+              <option value="待核銷">待核銷</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">備註</label>
+          <input id="aNote" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('adminModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">儲存登記</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "unit7_site_admin_demo_v1";
+
+    const SAFETY_THRESHOLDS = {
+      "水泥 (包)": 100,
+      "鋼筋 SD420W (噸)": 5,
+      "砂石 (立方米)": 30,
+      "清水模板 (片)": 80
+    };
+
+    const DEFAULT_DATA = {
+      vendors: [
+        { id: "V001", name: "永盛建材股份有限公司", trade: "泥作/建材", contact: "陳經理", phone: "07-000-1101", taxId: "12345601", rating: 5 },
+        { id: "V002", name: "大高雄鋼鐵實業", trade: "鋼構/鋼筋", contact: "林主任", phone: "07-000-2202", taxId: "12345602", rating: 4 },
+        { id: "V003", name: "南區砂石企業社", trade: "砂石/土方", contact: "張先生", phone: "07-000-3303", taxId: "12345603", rating: 4 },
+        { id: "V004", name: "宏泰模板工程行", trade: "模板/木工", contact: "王老闆", phone: "07-000-4404", taxId: "12345604", rating: 5 }
+      ],
+      materials: [
+        { id: 1, docNo: "PO-20261201-01", date: "2026-12-01", name: "水泥 (包)", txType: "IN", qty: 180, unitPrice: 175, vendorId: "V001", billing: "已請款", note: "A區底版用料" },
+        { id: 2, docNo: "OUT-20261205-01", date: "2026-12-05", name: "水泥 (包)", txType: "OUT", qty: 110, unitPrice: 0, vendorId: "", billing: "不適用", note: "連續壁導溝領料（庫存偏低）" },
+        { id: 3, docNo: "PO-20261203-02", date: "2026-12-03", name: "鋼筋 SD420W (噸)", txType: "IN", qty: 14, unitPrice: 23500, vendorId: "V002", billing: "已請款", note: "主筋與箍筋進場" },
+        { id: 4, docNo: "OUT-20261212-01", date: "2026-12-12", name: "鋼筋 SD420W (噸)", txType: "OUT", qty: 6.5, unitPrice: 0, vendorId: "", billing: "不適用", note: "南側底版綁紮領用" },
+        { id: 5, docNo: "PO-20261210-03", date: "2026-12-10", name: "砂石 (立方米)", txType: "IN", qty: 50, unitPrice: 680, vendorId: "V003", billing: "待請款", note: "級配回填料" },
+        { id: 6, docNo: "OUT-20261218-02", date: "2026-12-18", name: "砂石 (立方米)", txType: "OUT", qty: 28, unitPrice: 0, vendorId: "", billing: "不適用", note: "臨時便道整修（低於安全量）" },
+        { id: 7, docNo: "PO-20261215-04", date: "2026-12-15", name: "清水模板 (片)", txType: "IN", qty: 150, unitPrice: 420, vendorId: "V004", billing: "待請款", note: "標準 3×6 模板" },
+        { id: 8, docNo: "OUT-20261222-01", date: "2026-12-22", name: "清水模板 (片)", txType: "OUT", qty: 45, unitPrice: 0, vendorId: "", billing: "不適用", note: "側牆組模使用" }
+      ],
+      admin: [
+        { id: 1, date: "2026-12-26", category: "零用金", item: "現場工班便當費 (12份)", amount: 1200, handler: "工務組", status: "已結清", note: "南側灌漿加班" },
+        { id: 2, date: "2026-12-27", category: "機具租借", item: "小型夯實機 (振動平板)", amount: 1800, handler: "土方班-李組長", status: "借出中", note: "預計 12/31 歸還" },
+        { id: 3, date: "2026-12-28", category: "機具租借", item: "可攜式發電機 3kW", amount: 1500, handler: "水電班-陳師傅", status: "已歸還", note: "外觀與油量已點收" },
+        { id: 4, date: "2026-12-29", category: "零用金", item: "五金耗材（鐵絲/膠帶/手套）", amount: 850, handler: "工務組", status: "待核銷", note: "含發票收據" }
+      ]
+    };
+
+    let db = loadDB();
+    let selectedLookupId = null;
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function persistDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAll();
+    }
+
+    function resetDemoData() {
+      if (confirm("確定要重置為預設展示資料嗎？目前自行新增或修改的紀錄將被還原。")) {
+        db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        selectedLookupId = null;
+        persistDB();
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function switchTab(tab) {
+      ["materials", "vendors", "lookup", "admin", "erd"].forEach((t) => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle("tab-active", t === tab);
+        btn.classList.toggle("tab-inactive", t !== tab);
+      });
+    }
+
+    function computeInventory() {
+      const stats = {};
+      Object.keys(SAFETY_THRESHOLDS).forEach((name) => {
+        stats[name] = { name, inQty: 0, outQty: 0, stock: 0, threshold: SAFETY_THRESHOLDS[name] };
+      });
+      db.materials.forEach((m) => {
+        if (!stats[m.name]) stats[m.name] = { name: m.name, inQty: 0, outQty: 0, stock: 0, threshold: 20 };
+        if (m.txType === "IN") stats[m.name].inQty += Number(m.qty);
+        else stats[m.name].outQty += Number(m.qty);
+      });
+      return Object.values(stats).map((s) => {
+        s.stock = Math.round((s.inQty - s.outQty) * 100) / 100;
+        s.isLow = s.stock < s.threshold;
+        return s;
+      });
+    }
+
+    function renderAll() {
+      const inv = computeInventory();
+      const lowCount = inv.filter((x) => x.isLow).length;
+
+      document.getElementById("kpiMaterials").innerText = inv.length;
+      document.getElementById("kpiLowStock").innerText = lowCount;
+      document.getElementById("kpiVendors").innerText = db.vendors.length;
+      document.getElementById("kpiAdmin").innerText = db.admin.length;
+
+      const lowCard = document.getElementById("kpiLowStockCard");
+      if (lowCount > 0) {
+        lowCard.classList.add("border-rose-300", "bg-rose-50/40", "low-stock-pulse");
+      } else {
+        lowCard.classList.remove("border-rose-300", "bg-rose-50/40", "low-stock-pulse");
+      }
+
+      document.getElementById("inventorySummaryGrid").innerHTML = inv.map((s) => {
+        const badge = s.isLow
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle text-[8px] text-rose-600"></i> 紅燈叫料</span>`
+          : `<span class="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle text-[8px] text-emerald-600"></i> 庫存正常</span>`;
+        return `
+          <div class="rounded-xl border p-3.5 ${s.isLow ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <p class="font-bold text-slate-900 text-sm">${esc(s.name)}</p>
+              ${badge}
+            </div>
+            <p class="text-2xl font-black ${s.isLow ? 'text-rose-600' : 'text-slate-900'}">${s.stock}</p>
+            <p class="text-[11px] text-slate-500 mt-1">進貨 ${s.inQty} ／ 領料 ${s.outQty} ／ 安全量 ${s.threshold}</p>
+          </div>
+        `;
+      }).join("");
+
+      renderMaterialsTable();
+      renderVendorsTable();
+      renderLookupPanel();
+      renderAdminTable();
+    }
+
+    function getVendorName(vendorId) {
+      if (!vendorId) return "—";
+      const v = db.vendors.find((x) => x.id === vendorId);
+      return v ? `${v.name} (${v.id})` : vendorId;
+    }
+
+    function renderMaterialsTable() {
+      const q = document.getElementById("matSearch").value.trim().toLowerCase();
+      const filter = document.getElementById("matFilter").value;
+      const rows = db.materials.filter((m) => {
+        if (filter !== "all" && m.txType !== filter) return false;
+        if (!q) return true;
+        return `${m.docNo} ${m.name} ${m.note} ${getVendorName(m.vendorId)}`.toLowerCase().includes(q);
+      }).slice().sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById("materialsTableBody").innerHTML = rows.map((m) => {
+        const typeBadge = m.txType === "IN"
+          ? `<span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-xs font-bold">進貨 IN</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">領料 OUT</span>`;
+        const billBadge = m.billing === "已請款"
+          ? `<span class="text-emerald-700 font-bold text-xs">● 已請款</span>`
+          : (m.billing === "待請款" ? `<span class="text-rose-600 font-bold text-xs">● 待請款</span>` : `<span class="text-slate-400 text-xs">不適用</span>`);
+        const vendorCell = m.vendorId
+          ? `<button onclick="jumpToLookup(${m.id})" class="text-cyan-700 hover:underline font-bold text-xs text-left">${esc(getVendorName(m.vendorId))}</button>`
+          : `<span class="text-slate-400 text-xs">—</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5"><div class="font-mono text-xs font-bold text-slate-800">${esc(m.docNo)}</div><div class="text-[11px] text-slate-400">${esc(m.date)}</div></td>
+            <td class="px-4 py-2.5 font-bold text-slate-900">${esc(m.name)}</td>
+            <td class="px-4 py-2.5">${typeBadge}</td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold">${m.qty}</td>
+            <td class="px-4 py-2.5 text-right font-mono">${m.unitPrice ? Number(m.unitPrice).toLocaleString() : '—'}</td>
+            <td class="px-4 py-2.5">${vendorCell}</td>
+            <td class="px-4 py-2.5">${billBadge}</td>
+            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+              <button onclick="openMaterialModal(${m.id})" class="text-cyan-700 hover:text-cyan-900 px-2 font-bold text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteMaterial(${m.id})" class="text-rose-600 hover:text-rose-800 px-2 font-bold text-xs"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" class="text-center py-8 text-slate-400">查無符合條件的紀錄</td></tr>`;
+    }
+
+    function renderVendorsTable() {
+      const q = document.getElementById("vendorSearch").value.trim().toLowerCase();
+      const rows = db.vendors.filter((v) => !q || `${v.id} ${v.name} ${v.trade} ${v.contact} ${v.taxId}`.toLowerCase().includes(q));
+      document.getElementById("vendorsTableBody").innerHTML = rows.map((v) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 font-mono text-xs font-bold text-slate-500">${esc(v.id)}</td>
+          <td class="px-4 py-2.5 font-bold text-slate-900">${esc(v.name)}</td>
+          <td class="px-4 py-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-bold">${esc(v.trade)}</span></td>
+          <td class="px-4 py-2.5 text-xs"><div class="font-bold">${esc(v.contact)}</div><div class="text-slate-500 font-mono">${esc(v.phone)}</div></td>
+          <td class="px-4 py-2.5 font-mono text-xs">${esc(v.taxId)}</td>
+          <td class="px-4 py-2.5 text-center text-amber-500 text-xs">${"★".repeat(v.rating)}${"☆".repeat(5 - v.rating)}</td>
+          <td class="px-4 py-2.5 text-center whitespace-nowrap">
+            <button onclick="openVendorModal('${esc(v.id)}')" class="text-cyan-700 hover:text-cyan-900 px-2 font-bold text-xs"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteVendor('${esc(v.id)}')" class="text-rose-600 hover:text-rose-800 px-2 font-bold text-xs"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="text-center py-8 text-slate-400">查無符合條件的廠商</td></tr>`;
+    }
+
+    function jumpToLookup(id) {
+      selectedLookupId = id;
+      switchTab("lookup");
+      renderLookupPanel();
+    }
+
+    function renderLookupPanel() {
+      const inRows = db.materials.filter((m) => m.txType === "IN");
+      if (!selectedLookupId && inRows.length > 0) selectedLookupId = inRows[0].id;
+
+      document.getElementById("lookupList").innerHTML = inRows.map((m) => {
+        const active = m.id === selectedLookupId;
+        return `
+          <button onclick="selectedLookupId=${m.id}; renderLookupPanel();" class="w-full text-left px-4 py-3 transition ${active ? 'bg-cyan-50 border-l-4 border-cyan-600' : 'hover:bg-slate-50'}">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-bold text-slate-800">${esc(m.docNo)}</span>
+              <span class="text-slate-400">${esc(m.date)}</span>
+            </div>
+            <div class="font-bold text-sm text-slate-900 mt-0.5">${esc(m.name)} × ${m.qty}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${esc(getVendorName(m.vendorId))}</div>
+          </button>
+        `;
+      }).join("") || `<p class="p-6 text-xs text-slate-400 text-center">尚無進貨單據</p>`;
+
+      const sel = inRows.find((m) => m.id === selectedLookupId);
+      const detailEl = document.getElementById("lookupDetail");
+      if (!sel) {
+        detailEl.innerHTML = `<p class="text-slate-400 py-12 text-center">請選擇左側進貨單據</p>`;
+        return;
+      }
+      const vendor = db.vendors.find((v) => v.id === sel.vendorId);
+      const subtotal = (Number(sel.qty) * Number(sel.unitPrice || 0)).toLocaleString();
+      detailEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-cyan-700">材料進貨單據資訊</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sel.billing === '已請款' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${esc(sel.billing)}</span>
+            </div>
+            <p class="text-lg font-black text-slate-900">${esc(sel.docNo)}｜${esc(sel.name)}</p>
+            <div class="grid grid-cols-3 gap-3 mt-3 text-xs">
+              <div><span class="text-slate-500">進貨數量</span><p class="font-bold text-slate-900 text-sm">${sel.qty}</p></div>
+              <div><span class="text-slate-500">合約單價</span><p class="font-bold text-slate-900 text-sm">NT$ ${Number(sel.unitPrice).toLocaleString()}</p></div>
+              <div><span class="text-slate-500">本單小計</span><p class="font-black text-cyan-700 text-sm">NT$ ${subtotal}</p></div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/50 rounded-xl border border-emerald-200 p-4">
+            <p class="text-xs font-bold text-emerald-700 mb-2">自動關聯供貨協力廠商（vendors）</p>
+            ${vendor ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div><span class="text-slate-500">廠商名稱：</span><strong class="text-slate-900">${esc(vendor.name)}</strong></div>
+                <div><span class="text-slate-500">工種分類：</span><strong>${esc(vendor.trade)}</strong></div>
+                <div><span class="text-slate-500">聯絡窗口：</span><strong>${esc(vendor.contact)}（${esc(vendor.phone)}）</strong></div>
+                <div><span class="text-slate-500">統一編號：</span><strong class="font-mono">${esc(vendor.taxId)}</strong></div>
+                <div><span class="text-slate-500">配合評價：</span><strong class="text-amber-500">${"★".repeat(vendor.rating)}${"☆".repeat(5 - vendor.rating)}</strong></div>
+              </div>
+            ` : `<p class="text-xs text-slate-500">此單據未指定供貨廠商。</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminTable() {
+      const f = document.getElementById("adminFilter").value;
+      const rows = db.admin.filter((a) => f === "all" || a.category === f);
+      const total = rows.reduce((acc, r) => acc + Number(r.amount || 0), 0);
+      document.getElementById("pettyTotalLabel").innerText = `目前篩選金額合計：NT$ ${total.toLocaleString()}`;
+
+      document.getElementById("adminTableBody").innerHTML = rows.map((a) => {
+        const sCls = a.status === "借出中" ? "bg-rose-100 text-rose-700" : (a.status === "待核銷" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700");
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-mono text-xs text-slate-500">${esc(a.date)}</td>
+            <td class="px-4 py-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-bold">${esc(a.category)}</span></td>
+            <td class="px-4 py-2.5"><div class="font-bold text-slate-900">${esc(a.item)}</div><div class="text-[11px] text-slate-400">${esc(a.note)}</div></td>
+            <td class="px-4 py-2.5 text-right font-mono font-bold">${Number(a.amount).toLocaleString()}</td>
+            <td class="px-4 py-2.5 text-xs">${esc(a.handler)}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${sCls}">${esc(a.status)}</span></td>
+            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+              <button onclick="openAdminModal(${a.id})" class="text-cyan-700 hover:text-cyan-900 px-2 font-bold text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteAdmin(${a.id})" class="text-rose-600 hover:text-rose-800 px-2 font-bold text-xs"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" class="text-center py-8 text-slate-400">查無紀錄</td></tr>`;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function populateVendorSelect(selectedId) {
+      const sel = document.getElementById("matVendor");
+      sel.innerHTML = `<option value="">（領料／不指定）</option>` + db.vendors.map((v) =>
+        `<option value="${esc(v.id)}" ${v.id === selectedId ? 'selected' : ''}>${esc(v.name)} (${esc(v.id)})</option>`
+      ).join("");
+    }
+
+    function openMaterialModal(id = null) {
+      document.getElementById("matEditId").value = id ?? "";
+      if (id) {
+        const m = db.materials.find((x) => x.id === id);
+        document.getElementById("materialModalTitle").innerText = "編輯材料進出貨紀錄";
+        document.getElementById("matDate").value = m.date;
+        document.getElementById("matType").value = m.txType;
+        document.getElementById("matName").value = m.name;
+        document.getElementById("matQty").value = m.qty;
+        document.getElementById("matPrice").value = m.unitPrice;
+        populateVendorSelect(m.vendorId);
+        document.getElementById("matBilling").value = m.billing;
+        document.getElementById("matNote").value = m.note;
+      } else {
+        document.getElementById("materialModalTitle").innerText = "新增材料進出貨紀錄";
+        document.getElementById("matDate").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("matType").value = "IN";
+        document.getElementById("matQty").value = "";
+        document.getElementById("matPrice").value = "0";
+        populateVendorSelect("");
+        document.getElementById("matBilling").value = "待請款";
+        document.getElementById("matNote").value = "";
+      }
+      openModal("materialModal");
+    }
+
+    function saveMaterial(e) {
+      e.preventDefault();
+      const editId = document.getElementById("matEditId").value;
+      const obj = {
+        date: document.getElementById("matDate").value,
+        txType: document.getElementById("matType").value,
+        name: document.getElementById("matName").value,
+        qty: Number(document.getElementById("matQty").value),
+        unitPrice: Number(document.getElementById("matPrice").value || 0),
+        vendorId: document.getElementById("matVendor").value,
+        billing: document.getElementById("matBilling").value,
+        note: document.getElementById("matNote").value.trim()
+      };
+      if (editId) {
+        const idx = db.materials.findIndex((x) => x.id === Number(editId));
+        if (idx >= 0) db.materials[idx] = { ...db.materials[idx], ...obj };
+      } else {
+        const nextId = db.materials.length ? Math.max(...db.materials.map((x) => x.id)) + 1 : 1;
+        const prefix = obj.txType === "IN" ? "PO" : "OUT";
+        obj.id = nextId;
+        obj.docNo = `${prefix}-${obj.date.replace(/-/g, "")}-${String(nextId).padStart(2, "0")}`;
+        db.materials.push(obj);
+      }
+      closeModal("materialModal");
+      persistDB();
+    }
+
+    function deleteMaterial(id) {
+      if (confirm("確定刪除此筆材料進出貨紀錄？")) {
+        db.materials = db.materials.filter((x) => x.id !== id);
+        if (selectedLookupId === id) selectedLookupId = null;
+        persistDB();
+      }
+    }
+
+    function openVendorModal(id = null) {
+      document.getElementById("vendorEditId").value = id ?? "";
+      if (id) {
+        const v = db.vendors.find((x) => x.id === id);
+        document.getElementById("vendorModalTitle").innerText = "編輯協力廠商";
+        document.getElementById("vName").value = v.name;
+        document.getElementById("vTrade").value = v.trade;
+        document.getElementById("vContact").value = v.contact;
+        document.getElementById("vPhone").value = v.phone;
+        document.getElementById("vTaxId").value = v.taxId;
+        document.getElementById("vRating").value = String(v.rating);
+      } else {
+        document.getElementById("vendorModalTitle").innerText = "新增協力廠商";
+        document.getElementById("vName").value = "";
+        document.getElementById("vContact").value = "";
+        document.getElementById("vPhone").value = "";
+        document.getElementById("vTaxId").value = "";
+        document.getElementById("vRating").value = "4";
+      }
+      openModal("vendorModal");
+    }
+
+    function saveVendor(e) {
+      e.preventDefault();
+      const editId = document.getElementById("vendorEditId").value;
+      const obj = {
+        name: document.getElementById("vName").value.trim(),
+        trade: document.getElementById("vTrade").value,
+        contact: document.getElementById("vContact").value.trim(),
+        phone: document.getElementById("vPhone").value.trim(),
+        taxId: document.getElementById("vTaxId").value.trim(),
+        rating: Number(document.getElementById("vRating").value)
+      };
+      if (editId) {
+        const idx = db.vendors.findIndex((x) => x.id === editId);
+        if (idx >= 0) db.vendors[idx] = { ...db.vendors[idx], ...obj };
+      } else {
+        const nextNum = db.vendors.length ? Math.max(...db.vendors.map((x) => Number(x.id.replace(/\D/g, "")) || 0)) + 1 : 1;
+        obj.id = `V${String(nextNum).padStart(3, "0")}`;
+        db.vendors.push(obj);
+      }
+      closeModal("vendorModal");
+      persistDB();
+    }
+
+    function deleteVendor(id) {
+      if (confirm("確定刪除此協力廠商？既有進貨紀錄仍會保留廠商編號。")) {
+        db.vendors = db.vendors.filter((x) => x.id !== id);
+        persistDB();
+      }
+    }
+
+    function openAdminModal(id = null) {
+      document.getElementById("adminEditId").value = id ?? "";
+      if (id) {
+        const a = db.admin.find((x) => x.id === id);
+        document.getElementById("adminModalTitle").innerText = "編輯登記";
+        document.getElementById("aDate").value = a.date;
+        document.getElementById("aCat").value = a.category;
+        document.getElementById("aItem").value = a.item;
+        document.getElementById("aAmount").value = a.amount;
+        document.getElementById("aHandler").value = a.handler;
+        document.getElementById("aStatus").value = a.status;
+        document.getElementById("aNote").value = a.note;
+      } else {
+        document.getElementById("adminModalTitle").innerText = "新增零用金／機具租借登記";
+        document.getElementById("aDate").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("aItem").value = "";
+        document.getElementById("aAmount").value = "0";
+        document.getElementById("aHandler").value = "工務組";
+        document.getElementById("aStatus").value = "已結清";
+        document.getElementById("aNote").value = "";
+      }
+      openModal("adminModal");
+    }
+
+    function saveAdmin(e) {
+      e.preventDefault();
+      const editId = document.getElementById("adminEditId").value;
+      const obj = {
+        date: document.getElementById("aDate").value,
+        category: document.getElementById("aCat").value,
+        item: document.getElementById("aItem").value.trim(),
+        amount: Number(document.getElementById("aAmount").value || 0),
+        handler: document.getElementById("aHandler").value.trim(),
+        status: document.getElementById("aStatus").value,
+        note: document.getElementById("aNote").value.trim()
+      };
+      if (editId) {
+        const idx = db.admin.findIndex((x) => x.id === Number(editId));
+        if (idx >= 0) db.admin[idx] = { ...db.admin[idx], ...obj };
+      } else {
+        const nextId = db.admin.length ? Math.max(...db.admin.map((x) => x.id)) + 1 : 1;
+        obj.id = nextId;
+        db.admin.push(obj);
+      }
+      closeModal("adminModal");
+      persistDB();
+    }
+
+    function deleteAdmin(id) {
+      if (confirm("確定刪除此筆行政／機具紀錄？")) {
+        db.admin = db.admin.filter((x) => x.id !== id);
+        persistDB();
+      }
+    }
+
+    function exportCSV(kind) {
+      const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      let lines = [];
+      let filename = "export.csv";
+      if (kind === "materials") {
+        filename = "unit7_materials_log.csv";
+        lines = [
+          ["單據編號", "日期", "材料名稱", "類型", "數量", "單價", "廠商", "請款狀態", "備註"].map(cell).join(","),
+          ...db.materials.map((m) => [m.docNo, m.date, m.name, m.txType, m.qty, m.unitPrice, getVendorName(m.vendorId), m.billing, m.note].map(cell).join(","))
+        ];
+      } else {
+        filename = "unit7_admin_records.csv";
+        lines = [
+          ["日期", "類別", "項目名稱", "金額", "經辦/借用人", "狀態", "備註"].map(cell).join(","),
+          ...db.admin.map((a) => [a.date, a.category, a.item, a.amount, a.handler, a.status, a.note].map(cell).join(","))
+        ];
+      }
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
