@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元9】工地進度甘特圖與里程碑視覺化 App</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --dark: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --done: #16a34a;
+      --done-bg: #dcfce7;
+      --done-text: #166534;
+      --doing: #2563eb;
+      --doing-bg: #dbeafe;
+      --doing-text: #1e40af;
+      --delay: #dc2626;
+      --delay-bg: #fee2e2;
+      --delay-text: #991b1b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--dark);
+      color: #fff;
+      border-bottom: 4px solid var(--primary);
+      padding: 20px 24px;
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.22);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #475569; }
+    .btn-dark:hover { background: #334155; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: #fff; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+
+    main {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 2px; }
+    .kpi-dot {
+      width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-red-pulse {
+      background: var(--delay);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.25);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 800; }
+    .card-body { padding: 18px; }
+
+    /* Filter Pills */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+    .filter-btn.active-delay {
+      background: var(--delay);
+      color: #fff;
+      border-color: var(--delay);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 0.8fr 1.2fr 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 960px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Gantt Canvas */
+    .gantt-wrap { overflow-x: auto; padding-bottom: 6px; }
+    .gantt-container { min-width: 920px; }
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      border-bottom: 1px solid #e2e8f0;
+      align-items: center;
+    }
+    .gantt-row:last-child { border-bottom: none; }
+    .gantt-head {
+      background: #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .gantt-label {
+      padding: 10px 14px;
+      border-right: 1px solid #e2e8f0;
+    }
+    .task-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .task-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .gantt-track-head {
+      display: flex;
+      position: relative;
+      height: 36px;
+      align-items: center;
+    }
+    .gantt-month-tick {
+      border-left: 1px dashed #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      padding-left: 6px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: absolute;
+      top: 0;
+    }
+    .gantt-track {
+      position: relative;
+      height: 44px;
+      background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px);
+      background-size: 10% 100%;
+    }
+    .bar {
+      position: absolute;
+      top: 10px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+    }
+    .bar-done { background: var(--done); }
+    .bar-doing { background: var(--doing); }
+    .bar-delay {
+      background: var(--delay);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.35);
+    }
+    .milestone-diamond {
+      position: absolute;
+      top: 12px;
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border: 2px solid #78350f;
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(120, 53, 15, 0.35);
+      z-index: 3;
+    }
+    .milestone-label {
+      position: absolute;
+      top: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #0f172a;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sp-done { background: var(--done-bg); color: var(--done-text); }
+    .sp-doing { background: var(--doing-bg); color: var(--doing-text); }
+    .sp-delay { background: var(--delay-bg); color: var(--delay-text); }
+    .red-light {
+      width: 8px; height: 8px; border-radius: 50%; background: #dc2626; display: inline-block;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 13px; }
+    th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: #475569;
+      align-items: center;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .swatch { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+    .swatch-diamond {
+      width: 10px; height: 10px; background: var(--accent); border: 1.5px solid #78350f;
+      transform: rotate(45deg); display: inline-block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 999;
+    }
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="badge">單元 9｜GitHub Skills 應用（Mermaid / Gantt Skill 概念實作）</div>
+        <h1>工地進度甘特圖與里程碑視覺化 App</h1>
+        <p class="subtitle">支援工程項目增修、自動繪製時間軸甘特圖與 ◆ 里程碑標示、進度狀態篩選（進行中／已延遲亮紅燈警示／已完成），並自動儲存於本機 LocalStorage。</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="./index.html" class="btn btn-dark">← 返回九宮格首頁</a>
+        <button type="button" class="btn btn-primary" onclick="exportCSV()">匯出 CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- KPI 摘要 -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">總工項／里程碑數</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-dot" style="background:#0f172a;"></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">已完成工項</div>
+          <div id="kpiDone" class="kpi-val" style="color:var(--done);">0</div>
+        </div>
+        <div class="kpi-dot" style="background:var(--done);"></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">進行中工項</div>
+          <div id="kpiDoing" class="kpi-val" style="color:var(--doing);">0</div>
+        </div>
+        <div class="kpi-dot" style="background:var(--doing);"></div>
+      </div>
+      <div class="kpi-card" style="border-color:#fca5a5; background:#fef2f2;">
+        <div>
+          <div class="kpi-label" style="color:#991b1b;">已延遲（紅燈警示）</div>
+          <div id="kpiDelay" class="kpi-val" style="color:var(--delay);">0</div>
+        </div>
+        <div class="kpi-dot dot-red-pulse"></div>
+      </div>
+    </section>
+
+    <!-- 視覺化甘特圖 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>工程進度甘特圖（Gantt Chart）與重要里程碑</h2>
+        <div class="filter-bar" id="filterBar">
+          <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部顯示</button>
+          <button type="button" class="filter-btn" data-filter="doing" onclick="setFilter('doing')">進行中</button>
+          <button type="button" class="filter-btn" data-filter="delay" onclick="setFilter('delay')">🔴 已延遲（亮紅燈警示）</button>
+          <button type="button" class="filter-btn" data-filter="done" onclick="setFilter('done')">已完成</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="legend" style="margin-bottom:12px;">
+          <span class="legend-item"><span class="swatch" style="background:var(--done);"></span>已完成</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--doing);"></span>進行中</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--delay);"></span>已延遲（紅燈警示）</span>
+          <span class="legend-item"><span class="swatch-diamond"></span>重要工程里程碑（Milestone）</span>
+        </div>
+        <div class="gantt-wrap">
+          <div class="gantt-container" id="ganttContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 新增 / 編輯工項 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 id="formTitle">新增工程作業項目／里程碑</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetForm()">取消編輯／重設</button>
+      </div>
+      <div class="card-body">
+        <form id="taskForm" onsubmit="saveTask(event)">
+          <input type="hidden" id="editId" value="" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="taskName">工程項目名稱 *</label>
+              <input type="text" id="taskName" required placeholder="例如：地下室結構施工" />
+            </div>
+            <div class="field">
+              <label for="startDate">開始日期 *</label>
+              <input type="date" id="startDate" required />
+            </div>
+            <div class="field">
+              <label for="duration">工期天數 *</label>
+              <input type="number" id="duration" min="0" value="14" required />
+            </div>
+            <div class="field">
+              <label for="vendor">負責廠商 *</label>
+              <input type="text" id="vendor" required placeholder="例如：工信工程" />
+            </div>
+            <div class="field">
+              <label for="status">進度狀態 *</label>
+              <select id="status">
+                <option value="doing">進行中</option>
+                <option value="delay">已延遲（紅燈警示）</option>
+                <option value="done">已完成</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="type">類型 *</label>
+              <select id="type" onchange="onTypeChange()">
+                <option value="task">一般工項</option>
+                <option value="milestone">◆ 重要里程碑</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12px; color:#64748b;">提示：選擇「重要里程碑」時，甘特圖將以橘黃色菱形（◆）標示關鍵節點。</span>
+            <button type="submit" class="btn btn-primary" id="submitBtn">加入甘特圖</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 工項明細列表 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>工程作業項目明細表</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="restoreDefault()">還原預設範例資料</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>類型</th>
+              <th>工程項目名稱</th>
+              <th>負責廠商</th>
+              <th>開始日期</th>
+              <th>結束日期</th>
+              <th>工期天數</th>
+              <th>狀態</th>
+              <th style="text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 楊智淵（B115241111）｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 9《工地進度甘特圖與里程碑視覺化 App》
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "unit9_gantt_app_v1";
+    const DEFAULT_TASKS = [
+      { id: 1, name: "整地放樣", start: "2026-10-01", duration: 14, vendor: "宏泰測量工程", status: "done", type: "task" },
+      { id: 2, name: "基礎開挖與擋土支撐", start: "2026-10-16", duration: 30, vendor: "大成基礎工程", status: "done", type: "task" },
+      { id: 3, name: "地下室結構施工", start: "2026-11-16", duration: 35, vendor: "工信工程", status: "delay", type: "task" },
+      { id: 4, name: "一樓頂板勘驗", start: "2026-12-22", duration: 0, vendor: "監造單位／工信", status: "doing", type: "milestone" },
+      { id: 5, name: "地上層鋼筋混凝土結構", start: "2026-12-23", duration: 40, vendor: "永盛營造", status: "doing", type: "task" },
+      { id: 6, name: "上樑典禮", start: "2027-02-02", duration: 0, vendor: "業主／工信工程", status: "doing", type: "milestone" },
+      { id: 7, name: "屋頂防水工程", start: "2027-02-05", duration: 18, vendor: "安心防水工程", status: "doing", type: "task" },
+      { id: 8, name: "竣工驗收", start: "2027-02-26", duration: 0, vendor: "全體專案團隊", status: "doing", type: "milestone" }
+    ];
+
+    let tasks = loadTasks();
+    let currentFilter = "all";
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = "none", 2200);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function parseDate(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const dt = parseDate(dateStr);
+      dt.setDate(dt.getDate() + Math.max(0, Number(days) || 0));
+      return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    }
+
+    function diffDays(a, b) {
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function statusBadge(st) {
+      if (st === "done") return `<span class="status-pill sp-done">已完成</span>`;
+      if (st === "delay") return `<span class="status-pill sp-delay"><span class="red-light"></span>已延遲</span>`;
+      return `<span class="status-pill sp-doing">進行中</span>`;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active", "active-delay");
+        if (btn.dataset.filter === f) {
+          btn.classList.add(f === "delay" ? "active-delay" : "active");
+        }
+      });
+      renderAll();
+    }
+
+    function getFiltered() {
+      const list = tasks.slice().sort((a, b) => a.start.localeCompare(b.start));
+      if (currentFilter === "all") return list;
+      return list.filter(t => t.status === currentFilter);
+    }
+
+    function renderKPI() {
+      document.getElementById("kpiTotal").textContent = tasks.length;
+      document.getElementById("kpiDone").textContent = tasks.filter(t => t.status === "done").length;
+      document.getElementById("kpiDoing").textContent = tasks.filter(t => t.status === "doing").length;
+      document.getElementById("kpiDelay").textContent = tasks.filter(t => t.status === "delay").length;
+    }
+
+    function renderGantt() {
+      const container = document.getElementById("ganttContainer");
+      const list = getFiltered();
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:30px; text-align:center; color:#94a3b8;">目前篩選條件下無工項資料。</div>`;
+        return;
+      }
+
+      const starts = list.map(t => parseDate(t.start));
+      const ends = list.map(t => parseDate(addDays(t.start, t.duration)));
+      const minD = new Date(Math.min(...starts));
+      minD.setDate(1);
+      const maxD = new Date(Math.max(...ends));
+      maxD.setDate(maxD.getDate() + 10);
+      const totalDays = Math.max(30, diffDays(minD, maxD));
+
+      // Month ticks
+      let ticksHtml = "";
+      const cur = new Date(minD.getFullYear(), minD.getMonth(), 1);
+      while (cur <= maxD) {
+        const leftPct = (diffDays(minD, cur) / totalDays) * 100;
+        const label = `${cur.getFullYear()}/${String(cur.getMonth() + 1).padStart(2, "0")}`;
+        ticksHtml += `<div class="gantt-month-tick" style="left:${leftPct}%;">${label}</div>`;
+        cur.setMonth(cur.getMonth() + 1);
+      }
+
+      const rowsHtml = list.map(t => {
+        const sDt = parseDate(t.start);
+        const startPct = Math.max(0, (diffDays(minD, sDt) / totalDays) * 100);
+        let trackInner = "";
+        if (t.type === "milestone") {
+          const labelLeft = startPct > 78 ? Math.max(0, startPct - 18) : startPct + 2.2;
+          trackInner = `
+            <div class="milestone-diamond" style="left:${startPct}%;" title="里程碑：${esc(t.name)}（${t.start}）"></div>
+            <div class="milestone-label" style="left:${labelLeft}%;">◆ ${esc(t.name)} (${t.start.slice(5)})</div>
+          `;
+        } else {
+          const widthPct = Math.max(2.2, (Math.max(1, Number(t.duration)) / totalDays) * 100);
+          const barCls = t.status === "done" ? "bar-done" : (t.status === "delay" ? "bar-delay" : "bar-doing");
+          trackInner = `<div class="bar ${barCls}" style="left:${startPct}%; width:${Math.min(100 - startPct, widthPct)}%;" title="${esc(t.name)}｜${t.start} 起 ${t.duration} 天">${t.duration}天</div>`;
+        }
+        return `
+          <div class="gantt-row">
+            <div class="gantt-label">
+              <div class="task-name">
+                ${t.type === "milestone" ? '<span style="color:#d97706;">◆</span>' : ''}
+                <span>${esc(t.name)}</span>
+              </div>
+              <div class="task-meta">${esc(t.vendor)}｜${t.start}</div>
+            </div>
+            <div class="gantt-track">${trackInner}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="gantt-row gantt-head">
+          <div class="gantt-label">工程項目／負責廠商</div>
+          <div class="gantt-track-head">${ticksHtml}</div>
+        </div>
+        ${rowsHtml}
+      `;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("taskTableBody");
+      const list = getFiltered();
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#94a3b8;">目前無符合篩選條件的工項。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(t => `
+        <tr>
+          <td style="white-space:nowrap;">${t.type === "milestone" ? '<span style="color:#b45309; font-weight:800;">◆ 里程碑</span>' : '一般工項'}</td>
+          <td style="font-weight:700;">${esc(t.name)}</td>
+          <td>${esc(t.vendor)}</td>
+          <td style="font-family:monospace; white-space:nowrap;">${t.start}</td>
+          <td style="font-family:monospace; white-space:nowrap;">${addDays(t.start, t.duration)}</td>
+          <td style="white-space:nowrap;">${t.type === "milestone" ? '0 天' : t.duration + ' 天'}</td>
+          <td>${statusBadge(t.status)}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editTask(${t.id})">編輯</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})">刪除</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function onTypeChange() {
+      const tp = document.getElementById("type").value;
+      if (tp === "milestone") {
+        document.getElementById("duration").value = 0;
+      } else if (Number(document.getElementById("duration").value) === 0) {
+        document.getElementById("duration").value = 14;
+      }
+    }
+
+    function saveTask(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const type = document.getElementById("type").value;
+      const payload = {
+        id: editId ? Number(editId) : Date.now(),
+        name: document.getElementById("taskName").value.trim(),
+        start: document.getElementById("startDate").value,
+        duration: type === "milestone" ? 0 : Math.max(1, Number(document.getElementById("duration").value) || 1),
+        vendor: document.getElementById("vendor").value.trim(),
+        status: document.getElementById("status").value,
+        type
+      };
+      if (editId) {
+        tasks = tasks.map(t => t.id === Number(editId) ? payload : t);
+        showToast("已更新工項資料！");
+      } else {
+        tasks.push(payload);
+        showToast("已新增工項至甘特圖！");
+      }
+      resetForm();
+      persist();
+    }
+
+    function editTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("editId").value = t.id;
+      document.getElementById("taskName").value = t.name;
+      document.getElementById("startDate").value = t.start;
+      document.getElementById("duration").value = t.duration;
+      document.getElementById("vendor").value = t.vendor;
+      document.getElementById("status").value = t.status;
+      document.getElementById("type").value = t.type;
+      document.getElementById("formTitle").textContent = "編輯工程項目：" + t.name;
+      document.getElementById("submitBtn").textContent = "儲存修改";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteTask(id) {
+      if (!confirm("確定刪除此工程項目？")) return;
+      tasks = tasks.filter(t => t.id !== id);
+      persist();
+      showToast("已刪除工項");
+    }
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("taskForm").reset();
+      document.getElementById("startDate").value = "2026-12-30";
+      document.getElementById("duration").value = 14;
+      document.getElementById("formTitle").textContent = "新增工程作業項目／里程碑";
+      document.getElementById("submitBtn").textContent = "加入甘特圖";
+    }
+
+    function restoreDefault() {
+      if (!confirm("確定還原為預設範例工程進度嗎？")) return;
+      tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+      persist();
+      showToast("已還原預設範例資料");
+    }
+
+    function exportCSV() {
+      const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["類型", "工程項目名稱", "負責廠商", "開始日期", "結束日期", "工期天數", "進度狀態"];
+      const statusMap = { done: "已完成", doing: "進行中", delay: "已延遲" };
+      const lines = [header.map(cell).join(",")];
+      tasks.forEach(t => {
+        lines.push([
+          t.type === "milestone" ? "里程碑" : "一般工項",
+          t.name, t.vendor, t.start, addDays(t.start, t.duration), t.duration, statusMap[t.status] || t.status
+        ].map(cell).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "B115241111楊智淵_工地進度甘特圖.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出 CSV 報表！");
+    }
+
+    function renderAll() {
+      renderKPI();
+      renderGantt();
+      renderTable();
+    }
+
+    resetForm();
+    renderAll();
+  </script>
+</body>
+</html>
