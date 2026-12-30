@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元5】運動熱量消耗追蹤計算器 APP｜楊智淵</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .cat-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #f59e0b;
+    }
+    .act-active {
+      background-color: #1e293b;
+      color: #ffffff;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .act-active .act-icon {
+      background-color: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .act-active .act-sub {
+      color: #cbd5e1;
+    }
+    .tab-active {
+      background-color: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+    .int-active {
+      background-color: #f59e0b;
+      color: #0f172a;
+      border-color: #d97706;
+      font-weight: 900;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-enter { animation: fadeSlide 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header（與首頁、單元2風格一致） -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+    <div class="max-w-7xl mx-auto px-5 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+          <span>單元 5｜Vibe Coding 與 AI 開發工具實作（MET 代謝當量換算 × 本機紀錄追蹤）</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+          運動熱量消耗追蹤計算器 <span class="text-amber-400 font-bold text-lg md:text-xl ml-1">APP</span>
+        </h1>
+        <p class="text-slate-300 text-xs md:text-sm max-w-2xl">
+          依國際運動代謝當量（MET）公式即時估算各項有氧、水域、重訓與球類運動的熱量消耗，支援每日目標進度、7 日趨勢圖表、CSV 匯出與 BMR／TDEE 基礎代謝試算（純前端免登入、紀錄僅存於瀏覽器本機）。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2 rounded-lg text-sm transition">
+          <i class="fa-solid fa-arrow-left text-amber-400"></i> 返回九宮格首頁
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 功能頁籤列 -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="tabBtnTracker" onclick="switchTab('tracker')"
+          class="tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
+          <i class="fa-solid fa-person-running"></i> 運動熱量計算與紀錄
+        </button>
+        <button type="button" id="tabBtnTdee" onclick="switchTab('tdee')"
+          class="inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition">
+          <i class="fa-solid fa-calculator"></i> BMR／TDEE 基礎代謝試算
+        </button>
+      </div>
+      <button type="button" onclick="loadSampleData()"
+        class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl transition">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> 載入 7 日示範紀錄（方便預覽圖表）
+      </button>
+    </div>
+  </div>
+
+  <!-- 主體內容 -->
+  <main class="max-w-7xl mx-auto px-5 py-7 flex-grow w-full space-y-6">
+
+    <!-- ==================== 頁籤 1：運動熱量計算與紀錄 ==================== -->
+    <div id="panelTracker" class="space-y-6 panel-enter">
+
+      <!-- 頂部統計指標列 -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>今日消耗熱量</span>
+            <i class="fa-solid fa-fire text-amber-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="statTodayKcal" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">kcal</span>
+          </div>
+          <div class="mt-2.5">
+            <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+              <span>目標達成率</span>
+              <span id="statGoalText">0%（目標 500 kcal）</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="statGoalBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>今日運動時間</span>
+            <i class="fa-regular fa-clock text-indigo-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="statTodayMins" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">分鐘</span>
+          </div>
+          <p id="statTodaySessions" class="mt-2 text-xs text-slate-500">今日尚未新增運動紀錄</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>近 7 日累計消耗</span>
+            <i class="fa-solid fa-chart-column text-emerald-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="statWeekKcal" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">kcal</span>
+          </div>
+          <p id="statWeekAvg" class="mt-2 text-xs text-slate-500">日均消耗 0 kcal</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>相當於燃燒體脂（估）</span>
+            <i class="fa-solid fa-weight-scale text-rose-500 text-sm"></i>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="statFatGrams" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">公克（近 7 日）</span>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-400">以每公斤體脂約 7,700 kcal 換算</p>
+        </div>
+      </section>
+
+      <!-- 核心計算器：左選項目／條件，右即時結果與加入紀錄 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左欄：設定與運動項目 -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">1</span>
+              個人參數與運動項目
+            </h2>
+            <span class="text-[11px] text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">預設為通用示範數值，可自行修改</span>
+          </div>
+
+          <!-- 體重與每日目標 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <div>
+              <label for="weightInput" class="block text-xs font-bold text-slate-700 mb-1">
+                體重（kg）
+              </label>
+              <input id="weightInput" type="number" min="30" max="250" step="0.5" value="70"
+                oninput="onProfileChange()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label for="goalInput" class="block text-xs font-bold text-slate-700 mb-1">
+                每日運動消耗目標（kcal）
+              </label>
+              <input id="goalInput" type="number" min="100" max="3000" step="50" value="500"
+                oninput="onProfileChange()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <!-- 類別篩選標籤 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">選擇運動類型</span>
+              <span class="text-[11px] text-slate-400">點選後再調整下方時間與強度</span>
+            </div>
+            <div id="categoryTabs" class="flex flex-wrap gap-1.5">
+              <!-- JS 渲染分類按鈕 -->
+            </div>
+          </div>
+
+          <!-- 運動卡片格 -->
+          <div id="activityGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- JS 渲染運動卡片 -->
+          </div>
+
+          <!-- 自訂運動輸入列（選中「自訂項目」時展開） -->
+          <div id="customActivityBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customNameInput" class="block text-xs font-bold text-amber-900 mb-1">自訂運動名稱</label>
+              <input id="customNameInput" type="text" placeholder="例：攀岩、衝浪、划船機"
+                oninput="renderEstimate()"
+                class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label for="customMetInput" class="block text-xs font-bold text-amber-900 mb-1">MET 代謝當量（1.5～15）</label>
+              <input id="customMetInput" type="number" min="1.5" max="15" step="0.1" value="6.0"
+                oninput="renderEstimate()"
+                class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <!-- 時間、強度、日期、備註 -->
+          <div class="border-t border-slate-100 pt-4 space-y-4">
+            <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">2</span>
+              設定時間與強度
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="durationInput" class="text-xs font-bold text-slate-700">運動時間（分鐘）</label>
+                  <span id="durationBadge" class="text-xs font-black text-amber-600">45 分鐘</span>
+                </div>
+                <input id="durationRange" type="range" min="5" max="180" step="5" value="45"
+                  oninput="syncDuration('range')"
+                  class="w-full accent-amber-500 cursor-pointer" />
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  <input id="durationInput" type="number" min="1" max="600" value="45"
+                    oninput="syncDuration('input')"
+                    class="w-20 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                  <button type="button" onclick="setDuration(15)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">15分</button>
+                  <button type="button" onclick="setDuration(30)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">30分</button>
+                  <button type="button" onclick="setDuration(45)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">45分</button>
+                  <button type="button" onclick="setDuration(60)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">60分</button>
+                  <button type="button" onclick="setDuration(90)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">90分</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-bold text-slate-700 mb-1.5">體感強度倍率</span>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="intLow" onclick="setIntensity(0.85, '輕鬆')"
+                    class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition">
+                    輕鬆<br /><span class="text-[10px] opacity-75">×0.85</span>
+                  </button>
+                  <button type="button" id="intMid" onclick="setIntensity(1.0, '標準')"
+                    class="int-active rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-bold transition">
+                    標準<br /><span class="text-[10px] opacity-75">×1.00</span>
+                  </button>
+                  <button type="button" id="intHigh" onclick="setIntensity(1.2, '高強度')"
+                    class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition">
+                    高強度<br /><span class="text-[10px] opacity-75">×1.20</span>
+                  </button>
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-400">輕鬆＝可順暢聊天；標準＝微喘流汗；高強度＝明顯喘氣</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="dateInput" class="block text-xs font-bold text-slate-700 mb-1">運動日期</label>
+                <input id="dateInput" type="date"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="noteInput" class="block text-xs font-bold text-slate-700 mb-1">地點／備註（選填）</label>
+                <input id="noteInput" type="text" maxlength="60" placeholder="例：公園慢跑 5K、泳池 1,000m"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右欄：即時換算結果面板 -->
+        <section class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 p-5 shadow-md space-y-5 lg:sticky lg:top-5">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+            <h2 class="text-base font-black text-white flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">3</span>
+              即時估算結果
+            </h2>
+            <span id="estMetTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              MET 7.0
+            </span>
+          </div>
+
+          <div class="text-center py-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+            <div id="estActName" class="text-xs font-bold text-amber-400">慢跑（中速）｜標準 45 分鐘</div>
+            <div class="flex items-baseline justify-center gap-2">
+              <span id="estKcalBig" class="text-5xl font-black tracking-tight text-white">0</span>
+              <span class="text-base font-bold text-slate-400">kcal</span>
+            </div>
+            <div id="estRate" class="text-xs text-slate-400">約 0 kcal／分鐘</div>
+          </div>
+
+          <!-- 計算公式展開 -->
+          <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-slate-100 flex items-center gap-1.5">
+              <i class="fa-solid fa-square-root-variable text-amber-400"></i> 換算公式（MET 代謝當量法）
+            </div>
+            <div id="estFormula" class="font-mono text-[11px] text-amber-300 break-all">
+              熱量 = MET × 體重(kg) × (時間/60)
+            </div>
+          </div>
+
+          <!-- 食物等價換算 -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-300">約等同於以下常見飲食熱量（參考值）</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
+                <div class="text-lg">🍚</div>
+                <div id="eqRice" class="text-sm font-black text-white mt-0.5">0 碗</div>
+                <div class="text-[10px] text-slate-400">白飯 (280kcal)</div>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
+                <div class="text-lg">🧋</div>
+                <div id="eqBoba" class="text-sm font-black text-white mt-0.5">0 杯</div>
+                <div class="text-[10px] text-slate-400">珍奶 (600kcal)</div>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
+                <div class="text-lg">🍗</div>
+                <div id="eqChicken" class="text-sm font-black text-white mt-0.5">0 份</div>
+                <div class="text-[10px] text-slate-400">炸雞排 (650kcal)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 操作按鈕 -->
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="addRecord()"
+              class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black px-4 py-3 rounded-xl text-sm transition shadow">
+              <i class="fa-solid fa-plus"></i> 加入我的運動紀錄
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="copyTodaySummary()"
+                class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                <i class="fa-regular fa-copy text-amber-400"></i> 複製今日摘要
+              </button>
+              <button type="button" onclick="exportCsv()"
+                class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                <i class="fa-solid fa-file-csv text-emerald-400"></i> 匯出 CSV
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed flex items-start gap-1.5">
+            <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5 shrink-0"></i>
+            <span>所有個人數值與運動紀錄皆僅儲存於您的瀏覽器本機（localStorage），不會上傳任何伺服器。估算結果僅供日常運動管理參考，實際消耗會受心率、年齡與環境影響。</span>
+          </p>
+        </section>
+      </div>
+
+      <!-- 近 7 日消耗趨勢圖表（純 SVG / HTML，免外部圖表庫） -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-amber-500"></i> 近 7 日熱量消耗趨勢
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">虛線代表每日運動消耗目標，達標日會以翡翠綠標示</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> 達標</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> 進行中</span>
+          </div>
+        </div>
+        <div id="weeklyChart" class="w-full overflow-x-auto pb-1">
+          <!-- JS 繪製 7 日直條圖 -->
+        </div>
+      </section>
+
+      <!-- 運動紀錄清單 -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> 運動紀錄明細
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="logFilterSelect" onchange="renderRecords()"
+              class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="all">顯示全部紀錄</option>
+              <option value="today">僅看今天</option>
+              <option value="week">近 7 天</option>
+            </select>
+            <button type="button" id="clearRecordsBtn" onclick="clearAllRecords()"
+              class="hidden text-xs font-bold text-rose-500 hover:text-rose-700 border border-rose-200 bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
+              <i class="fa-regular fa-trash-can"></i> 清空全部
+            </button>
+          </div>
+        </div>
+        <div id="recordsContainer">
+          <!-- JS 渲染清單 -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 頁籤 2：BMR / TDEE 基礎代謝試算 ==================== -->
+    <div id="panelTdee" class="hidden space-y-6 panel-enter">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-amber-500"></i> 輸入身體基本數據（Mifflin-St Jeor 公式）
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">僅在瀏覽器即時運算，不會保存或回傳任何個資</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="sexMaleBtn" onclick="setTdeeSex('male')"
+              class="int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition">
+              <i class="fa-solid fa-mars mr-1"></i> 男性
+            </button>
+            <button type="button" id="sexFemaleBtn" onclick="setTdeeSex('female')"
+              class="rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition">
+              <i class="fa-solid fa-venus mr-1"></i> 女性
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="tdeeAge" class="block text-xs font-bold text-slate-700 mb-1">年齡（歲）</label>
+              <input id="tdeeAge" type="number" min="15" max="100" value="30" oninput="calcTdee()"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label for="tdeeHeight" class="block text-xs font-bold text-slate-700 mb-1">身高（cm）</label>
+              <input id="tdeeHeight" type="number" min="120" max="230" value="170" oninput="calcTdee()"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label for="tdeeWeight" class="block text-xs font-bold text-slate-700 mb-1">體重（kg）</label>
+              <input id="tdeeWeight" type="number" min="30" max="250" step="0.5" value="70" oninput="calcTdee()"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+
+          <div>
+            <label for="tdeeActivity" class="block text-xs font-bold text-slate-700 mb-1.5">每週日常活動量</label>
+            <select id="tdeeActivity" onchange="calcTdee()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="1.2">久坐（幾乎不運動，係數 1.2）</option>
+              <option value="1.375" selected>輕量活動（每週運動 1～3 天，係數 1.375）</option>
+              <option value="1.55">中度活動（每週運動 3～5 天，係數 1.55）</option>
+              <option value="1.725">高度活動（每週運動 6～7 天，係數 1.725）</option>
+              <option value="1.9">極高活動（體力勞動或每日雙練，係數 1.9）</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="lg:col-span-6 bg-slate-900 text-white rounded-2xl border border-slate-700 p-5 shadow-md space-y-4">
+          <h2 class="text-base font-black border-b border-slate-700 pb-3 flex items-center gap-2">
+            <i class="fa-solid fa-heart-pulse text-amber-400"></i> 每日熱量參考值
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-center">
+              <div class="text-xs text-slate-400 font-bold">基礎代謝率（BMR）</div>
+              <div id="tdeeBmrVal" class="text-3xl font-black text-indigo-300 mt-1">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">kcal／天（靜止維持生命）</div>
+            </div>
+            <div class="rounded-xl bg-slate-950 border border-amber-500/40 p-4 text-center">
+              <div class="text-xs text-amber-300 font-bold">每日總消耗（TDEE）</div>
+              <div id="tdeeTotalVal" class="text-3xl font-black text-amber-400 mt-1">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">kcal／天（維持目前體重）</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="font-bold text-slate-200">健康目標熱量攝取建議（搭配本頁運動紀錄追蹤）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3">
+                <div class="font-bold text-emerald-300">溫和減脂（-300）</div>
+                <div id="tdeeCutMild" class="text-lg font-black text-white mt-0.5">0 kcal</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">約每週減 0.25～0.3 kg</div>
+              </div>
+              <div class="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3">
+                <div class="font-bold text-amber-300">穩定減脂（-500）</div>
+                <div id="tdeeCutStd" class="text-lg font-black text-white mt-0.5">0 kcal</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">約每週減 0.4～0.5 kg</div>
+              </div>
+              <div class="rounded-xl bg-sky-500/15 border border-sky-400/30 p-3">
+                <div class="font-bold text-sky-300">維持／增肌（+250）</div>
+                <div id="tdeeBulk" class="text-lg font-black text-white mt-0.5">0 kcal</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">搭配阻力訓練使用</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/60 border border-slate-700 rounded-xl p-3">
+            BMI 參考：<span id="tdeeBmiText" class="font-bold text-white">--</span>。一般建議每日熱量攝取不宜長期低於自身 BMR；若有任何慢性疾病或減重醫療需求，請諮詢醫師或營養師。
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+    <div class="max-w-7xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 5 熱量消耗 APP</p>
+      <p>純前端 RWD 網頁｜公開免登入・本機紀錄不外傳</p>
+    </div>
+  </footer>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/60 flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">已完成</span>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "all", label: "全部項目" },
+      { id: "cardio", label: "有氧耐力" },
+      { id: "water", label: "水域運動" },
+      { id: "strength", label: "肌力拳擊" },
+      { id: "outdoor", label: "球類戶外" },
+      { id: "daily", label: "日常伸展" }
+    ];
+
+    // MET 值參考 Compendium of Physical Activities 通用估算區間
+    const ACTIVITIES = [
+      { id: "jog", name: "慢跑（中速）", cat: "cardio", met: 7.0, icon: "fa-person-running", sub: "約 7–8 km/h" },
+      { id: "run", name: "路跑（較快）", cat: "cardio", met: 9.8, icon: "fa-gauge-high", sub: "約 9.5–10 km/h" },
+      { id: "walk", name: "快走健走", cat: "cardio", met: 4.3, icon: "fa-person-walking", sub: "約 5.5 km/h" },
+      { id: "bike", name: "騎自行車／飛輪", cat: "cardio", met: 7.5, icon: "fa-bicycle", sub: "中度有氧踩踏" },
+      { id: "rope", name: "跳繩", cat: "cardio", met: 11.8, icon: "fa-bolt", sub: "中高強度燃脂" },
+      { id: "hiit", name: "間歇訓練 HIIT", cat: "cardio", met: 8.5, icon: "fa-stopwatch", sub: "高強度循環" },
+      { id: "swim_free", name: "泳池游泳（自由式）", cat: "water", met: 8.0, icon: "fa-person-swimming", sub: "中強度連續游" },
+      { id: "swim_breast", name: "泳池游泳（蛙式）", cat: "water", met: 5.3, icon: "fa-water", sub: "中低強度休閒" },
+      { id: "open_water", name: "海泳／開放水域", cat: "water", met: 7.0, icon: "fa-umbrella-beach", sub: "含水流阻抗估算" },
+      { id: "weights", name: "重量訓練", cat: "strength", met: 5.0, icon: "fa-dumbbell", sub: "自由重量／器械" },
+      { id: "boxing", name: "拳擊／沙包訓練", cat: "strength", met: 7.8, icon: "fa-hand-fist", sub: "核心與心肺兼顧" },
+      { id: "core", name: "徒手核心訓練", cat: "strength", met: 4.0, icon: "fa-child-reaching", sub: "伏地挺身／棒式" },
+      { id: "hike", name: "登山健行", cat: "outdoor", met: 6.0, icon: "fa-mountain", sub: "步道上下坡" },
+      { id: "badminton", name: "羽球對打", cat: "outdoor", met: 5.5, icon: "fa-table-tennis-paddle-ball", sub: "一般娛樂對戰" },
+      { id: "basketball", name: "籃球鬥牛", cat: "outdoor", met: 6.5, icon: "fa-basketball", sub: "半場折返跑動" },
+      { id: "yoga", name: "瑜伽／伸展放鬆", cat: "daily", met: 2.5, icon: "fa-spa", sub: "柔韌與恢復訓練" },
+      { id: "stairs", name: "爬樓梯", cat: "daily", met: 8.0, icon: "fa-stairs", sub: "日常垂直有氧" },
+      { id: "custom", name: "自訂運動項目", cat: "daily", met: 6.0, icon: "fa-pen-to-square", sub: "自由填入 MET" }
+    ];
+
+    const STORAGE_KEY_RECORDS = "unit5_calorie_records_v1";
+    const STORAGE_KEY_PROFILE = "unit5_calorie_profile_v1";
+
+    let activeCategory = "all";
+    let activeActivityId = "jog";
+    let activeIntensity = 1.0;
+    let activeIntensityLabel = "標準";
+    let tdeeSex = "male";
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getLocalDateStr(offsetDays) {
+      const d = new Date();
+      if (offsetDays) d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function readStorage(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function init() {
+      const profile = readStorage(STORAGE_KEY_PROFILE, { weight: 70, goal: 500 });
+      document.getElementById("weightInput").value = profile.weight || 70;
+      document.getElementById("goalInput").value = profile.goal || 500;
+      document.getElementById("dateInput").value = getLocalDateStr(0);
+
+      renderCategories();
+      renderActivities();
+      renderEstimate();
+      renderAllStats();
+      calcTdee();
+    }
+
+    function switchTab(tab) {
+      const isTracker = tab === "tracker";
+      document.getElementById("panelTracker").classList.toggle("hidden", !isTracker);
+      document.getElementById("panelTdee").classList.toggle("hidden", isTracker);
+
+      const btnT = document.getElementById("tabBtnTracker");
+      const btnD = document.getElementById("tabBtnTdee");
+
+      if (isTracker) {
+        btnT.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
+        btnD.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
+      } else {
+        btnD.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
+        btnT.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
+        calcTdee();
+      }
+    }
+
+    function onProfileChange() {
+      const w = parseFloat(document.getElementById("weightInput").value) || 70;
+      const g = parseFloat(document.getElementById("goalInput").value) || 500;
+      writeStorage(STORAGE_KEY_PROFILE, {
+        weight: Math.min(250, Math.max(30, w)),
+        goal: Math.min(3000, Math.max(100, g))
+      });
+      renderEstimate();
+      renderAllStats();
+    }
+
+    function renderCategories() {
+      const box = document.getElementById("categoryTabs");
+      box.innerHTML = CATEGORIES.map((c) => {
+        const cls = c.id === activeCategory
+          ? "cat-active text-xs font-bold px-3 py-1.5 rounded-full border transition"
+          : "text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:border-amber-400 transition";
+        return "<button type=\"button\" onclick=\"selectCategory('" + c.id + "')\" class=\"" + cls + "\">" + escapeHtml(c.label) + "</button>";
+      }).join("");
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      renderActivities();
+    }
+
+    function renderActivities() {
+      const grid = document.getElementById("activityGrid");
+      const list = activeCategory === "all"
+        ? ACTIVITIES
+        : ACTIVITIES.filter((a) => a.cat === activeCategory);
+
+      grid.innerHTML = list.map((a) => {
+        const active = a.id === activeActivityId;
+        const cls = active
+          ? "act-active text-left rounded-xl border p-3 transition flex items-start gap-2.5"
+          : "text-left rounded-xl border border-slate-200 bg-slate-50 hover:border-amber-400 p-3 transition flex items-start gap-2.5";
+        return (
+          "<button type=\"button\" onclick=\"selectActivity('" + a.id + "')\" class=\"" + cls + "\">" +
+            "<span class=\"act-icon shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-slate-200 text-indigo-600 text-xs\">" +
+              "<i class=\"fa-solid " + a.icon + "\"></i>" +
+            "</span>" +
+            "<div class=\"min-w-0\">" +
+              "<div class=\"font-bold text-xs sm:text-sm truncate\">" + escapeHtml(a.name) + "</div>" +
+              "<div class=\"act-sub text-[10px] text-slate-500 mt-0.5\">MET " + a.met.toFixed(1) + "・" + escapeHtml(a.sub) + "</div>" +
+            "</div>" +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    function selectActivity(id) {
+      activeActivityId = id;
+      document.getElementById("customActivityBox").classList.toggle("hidden", id !== "custom");
+      renderActivities();
+      renderEstimate();
+    }
+
+    function syncDuration(source) {
+      const range = document.getElementById("durationRange");
+      const input = document.getElementById("durationInput");
+      let val = source === "range" ? parseInt(range.value, 10) : parseInt(input.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 600) val = 600;
+      range.value = Math.min(180, val);
+      input.value = val;
+      document.getElementById("durationBadge").textContent = val + " 分鐘";
+      renderEstimate();
+    }
+
+    function setDuration(mins) {
+      document.getElementById("durationRange").value = Math.min(180, mins);
+      document.getElementById("durationInput").value = mins;
+      document.getElementById("durationBadge").textContent = mins + " 分鐘";
+      renderEstimate();
+    }
+
+    function setIntensity(mult, label) {
+      activeIntensity = mult;
+      activeIntensityLabel = label;
+      const map = { 0.85: "intLow", 1.0: "intMid", 1.2: "intHigh" };
+      ["intLow", "intMid", "intHigh"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === map[mult]) {
+          el.className = "int-active rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-bold transition";
+        } else {
+          el.className = "rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition";
+        }
+      });
+      renderEstimate();
+    }
+
+    function getCurrentCalculation() {
+      const act = ACTIVITIES.find((a) => a.id === activeActivityId) || ACTIVITIES[0];
+      const weight = Math.min(250, Math.max(30, parseFloat(document.getElementById("weightInput").value) || 70));
+      const mins = Math.min(600, Math.max(1, parseInt(document.getElementById("durationInput").value, 10) || 45));
+
+      let baseMet = act.met;
+      let name = act.name;
+      if (act.id === "custom") {
+        const cMet = parseFloat(document.getElementById("customMetInput").value);
+        baseMet = (!isNaN(cMet) && cMet >= 1.5 && cMet <= 15) ? cMet : 6.0;
+        const cName = document.getElementById("customNameInput").value.trim();
+        name = cName || "自訂運動項目";
+      }
+
+      const effectiveMet = +(baseMet * activeIntensity).toFixed(2);
+      const kcal = Math.round(effectiveMet * weight * (mins / 60));
+      const rate = +(kcal / mins).toFixed(1);
+
+      return {
+        actId: act.id,
+        name: name,
+        icon: act.icon,
+        baseMet: baseMet,
+        effectiveMet: effectiveMet,
+        weight: weight,
+        mins: mins,
+        intensityLabel: activeIntensityLabel,
+        kcal: kcal,
+        rate: rate
+      };
+    }
+
+    function renderEstimate() {
+      const c = getCurrentCalculation();
+      document.getElementById("estMetTag").textContent = "等效 MET " + c.effectiveMet.toFixed(1);
+      document.getElementById("estActName").textContent = c.name + "｜" + c.intensityLabel + " " + c.mins + " 分鐘";
+      document.getElementById("estKcalBig").textContent = c.kcal.toLocaleString("zh-TW");
+      document.getElementById("estRate").textContent = "平均約 " + c.rate + " kcal／分鐘";
+      document.getElementById("estFormula").textContent =
+        c.kcal + " = " + c.effectiveMet.toFixed(2) + " × " + c.weight + "kg × (" + c.mins + "/60)";
+
+      document.getElementById("eqRice").textContent = (c.kcal / 280).toFixed(1) + " 碗";
+      document.getElementById("eqBoba").textContent = (c.kcal / 600).toFixed(2) + " 杯";
+      document.getElementById("eqChicken").textContent = (c.kcal / 650).toFixed(2) + " 份";
+    }
+
+    function getRecords() {
+      const list = readStorage(STORAGE_KEY_RECORDS, []);
+      return Array.isArray(list) ? list : [];
+    }
+
+    function addRecord() {
+      const c = getCurrentCalculation();
+      const dateStr = document.getElementById("dateInput").value || getLocalDateStr(0);
+      const note = document.getElementById("noteInput").value.trim();
+      const records = getRecords();
+      records.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        date: dateStr,
+        name: c.name,
+        icon: c.icon,
+        intensity: c.intensityLabel,
+        mins: c.mins,
+        met: c.effectiveMet,
+        weight: c.weight,
+        kcal: c.kcal,
+        note: note
+      });
+      const saved = writeStorage(STORAGE_KEY_RECORDS, records.slice(0, 200));
+      document.getElementById("noteInput").value = "";
+      renderAllStats();
+      if (saved) {
+        showToast("已加入紀錄：" + c.name + "（-" + c.kcal + " kcal）");
+      } else {
+        showToast("瀏覽器限制本機儲存，本次變更可能無法保留");
+      }
+    }
+
+    function deleteRecord(id) {
+      const records = getRecords().filter((r) => r.id !== id);
+      writeStorage(STORAGE_KEY_RECORDS, records);
+      renderAllStats();
+      showToast("已刪除該筆紀錄");
+    }
+
+    function clearAllRecords() {
+      if (!confirm("確定要清空所有運動紀錄嗎？此動作無法復原。")) return;
+      writeStorage(STORAGE_KEY_RECORDS, []);
+      renderAllStats();
+      showToast("已清空全部紀錄");
+    }
+
+    function loadSampleData() {
+      const w = parseFloat(document.getElementById("weightInput").value) || 70;
+      const samples = [
+        { offset: 0, name: "泳池游泳（自由式）", icon: "fa-person-swimming", intensity: "標準", mins: 40, met: 8.0, note: "示範：間歇游 1,200 公尺" },
+        { offset: -1, name: "慢跑（中速）", icon: "fa-person-running", intensity: "標準", mins: 35, met: 7.0, note: "示範：公園夜跑 5K" },
+        { offset: -2, name: "重量訓練", icon: "fa-dumbbell", intensity: "高強度", mins: 50, met: 6.0, note: "示範：推拉腿肌力訓練" },
+        { offset: -3, name: "快走健走", icon: "fa-person-walking", intensity: "標準", mins: 45, met: 4.3, note: "示範：飯後快走散步" },
+        { offset: -4, name: "拳擊／沙包訓練", icon: "fa-hand-fist", intensity: "標準", mins: 30, met: 7.8, note: "示範：有氧拳擊課程" },
+        { offset: -5, name: "騎自行車／飛輪", icon: "fa-bicycle", intensity: "輕鬆", mins: 50, met: 6.38, note: "示範：河濱自行車道" },
+        { offset: -6, name: "海泳／開放水域", icon: "fa-umbrella-beach", intensity: "標準", mins: 45, met: 7.0, note: "示範：週末水域訓練" }
+      ];
+      const baseId = Date.now();
+      const newRecords = samples.map((s, idx) => ({
+        id: baseId + idx,
+        date: getLocalDateStr(s.offset),
+        name: s.name,
+        icon: s.icon,
+        intensity: s.intensity,
+        mins: s.mins,
+        met: s.met,
+        weight: w,
+        kcal: Math.round(s.met * w * (s.mins / 60)),
+        note: s.note
+      }));
+      writeStorage(STORAGE_KEY_RECORDS, newRecords);
+      renderAllStats();
+      showToast("已載入 7 日示範紀錄，可查看下方趨勢圖！");
+    }
+
+    function renderAllStats() {
+      const records = getRecords();
+      const today = getLocalDateStr(0);
+      const goal = Math.max(100, parseFloat(document.getElementById("goalInput").value) || 500);
+
+      const todayList = records.filter((r) => r.date === today);
+      const todayKcal = todayList.reduce((acc, r) => acc + (r.kcal || 0), 0);
+      const todayMins = todayList.reduce((acc, r) => acc + (r.mins || 0), 0);
+      const pct = Math.min(100, Math.round((todayKcal / goal) * 100));
+
+      document.getElementById("statTodayKcal").textContent = todayKcal.toLocaleString("zh-TW");
+      document.getElementById("statGoalText").textContent = pct + "%（目標 " + goal.toLocaleString("zh-TW") + " kcal）";
+      const bar = document.getElementById("statGoalBar");
+      bar.style.width = pct + "%";
+      bar.className = pct >= 100
+        ? "h-full bg-emerald-500 rounded-full transition-all duration-300"
+        : "h-full bg-amber-500 rounded-full transition-all duration-300";
+
+      document.getElementById("statTodayMins").textContent = todayMins.toLocaleString("zh-TW");
+      document.getElementById("statTodaySessions").textContent = todayList.length > 0
+        ? "今日共完成 " + todayList.length + " 筆運動"
+        : "今日尚未新增運動紀錄";
+
+      const weekDates = [];
+      for (let i = -6; i <= 0; i++) weekDates.push(getLocalDateStr(i));
+      const weekMap = {};
+      weekDates.forEach((d) => { weekMap[d] = 0; });
+      records.forEach((r) => {
+        if (Object.prototype.hasOwnProperty.call(weekMap, r.date)) {
+          weekMap[r.date] += (r.kcal || 0);
+        }
+      });
+
+      const weekTotal = Object.values(weekMap).reduce((a, b) => a + b, 0);
+      const weekAvg = Math.round(weekTotal / 7);
+      const fatGrams = Math.round((weekTotal / 7700) * 1000);
+
+      document.getElementById("statWeekKcal").textContent = weekTotal.toLocaleString("zh-TW");
+      document.getElementById("statWeekAvg").textContent = "日均消耗 " + weekAvg.toLocaleString("zh-TW") + " kcal";
+      document.getElementById("statFatGrams").textContent = fatGrams.toLocaleString("zh-TW");
+
+      renderWeeklyChart(weekDates, weekMap, goal);
+      renderRecords();
+    }
+
+    function renderWeeklyChart(dates, weekMap, goal) {
+      const container = document.getElementById("weeklyChart");
+      const values = dates.map((d) => weekMap[d] || 0);
+      const maxVal = Math.max(goal * 1.15, ...values, 200);
+      const goalBottomPct = Math.max(2, Math.min(98, (goal / maxVal) * 100));
+      const dayNames = ["日", "一", "二", "三", "四", "五", "六"];
+      const todayStr = getLocalDateStr(0);
+
+      const valsRow = dates.map((d) => {
+        const val = weekMap[d] || 0;
+        const reached = val >= goal;
+        return (
+          "<div class=\"flex-1 min-w-[60px] text-center text-[11px] font-black " +
+          (reached ? "text-emerald-600" : "text-slate-600") + "\">" +
+          val.toLocaleString("zh-TW") +
+          "</div>"
+        );
+      }).join("");
+
+      const barsRow = dates.map((d) => {
+        const val = weekMap[d] || 0;
+        const heightPct = val > 0 ? Math.max(4, Math.round((val / maxVal) * 100)) : 0;
+        const reached = val >= goal;
+        const dateObj = new Date(d + "T00:00:00");
+        const label = (dateObj.getMonth() + 1) + "/" + dateObj.getDate() + " (" + dayNames[dateObj.getDay()] + ")";
+        const barColor = reached ? "bg-emerald-500 hover:bg-emerald-400" : "bg-amber-400 hover:bg-amber-300";
+        return (
+          "<div class=\"flex-1 min-w-[60px] h-full flex items-end justify-center px-2 z-10\">" +
+            "<div class=\"w-full max-w-[44px] rounded-t-lg transition-all duration-300 " + barColor +
+            "\" style=\"height: " + heightPct + "%;\" title=\"" +
+            escapeHtml(label + "：" + val + " kcal") + "\"></div>" +
+          "</div>"
+        );
+      }).join("");
+
+      const labelsRow = dates.map((d) => {
+        const dateObj = new Date(d + "T00:00:00");
+        const label = (dateObj.getMonth() + 1) + "/" + dateObj.getDate() + " (" + dayNames[dateObj.getDay()] + ")";
+        const cls = d === todayStr
+          ? "text-slate-900 underline decoration-amber-500 decoration-2"
+          : "text-slate-500";
+        return "<div class=\"flex-1 min-w-[60px] text-center text-[11px] font-bold " + cls + "\">" + escapeHtml(label) + "</div>";
+      }).join("");
+
+      container.innerHTML =
+        "<div class=\"min-w-[460px] pt-4\">" +
+          "<div class=\"flex gap-1.5 mb-1\">" + valsRow + "</div>" +
+          "<div class=\"relative h-36 flex items-end gap-1.5 border-b border-slate-200\">" +
+            "<div class=\"absolute left-0 right-0 border-t-2 border-dashed border-slate-400/70 pointer-events-none z-0\" style=\"bottom: " + goalBottomPct.toFixed(1) + "%;\">" +
+              "<span class=\"absolute right-1 -top-5 bg-slate-800 text-white text-[10px] font-bold px-1.5 py-0.5 rounded\">目標 " + goal.toLocaleString("zh-TW") + "</span>" +
+            "</div>" +
+            barsRow +
+          "</div>" +
+          "<div class=\"flex gap-1.5 mt-2\">" + labelsRow + "</div>" +
+        "</div>";
+    }
+
+    function renderRecords() {
+      const filter = document.getElementById("logFilterSelect").value;
+      const all = getRecords();
+      const clearBtn = document.getElementById("clearRecordsBtn");
+      clearBtn.classList.toggle("hidden", all.length === 0);
+
+      const today = getLocalDateStr(0);
+      const weekStart = getLocalDateStr(-6);
+
+      const filtered = all.filter((r) => {
+        if (filter === "today") return r.date === today;
+        if (filter === "week") return r.date >= weekStart && r.date <= today;
+        return true;
+      });
+
+      const container = document.getElementById("recordsContainer");
+      if (filtered.length === 0) {
+        container.innerHTML =
+          "<div class=\"text-center py-8 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200\">" +
+            "<i class=\"fa-regular fa-clipboard text-2xl mb-2 block\"></i>" +
+            "目前沒有符合條件的運動紀錄。可由上方加入一筆，或點擊右上角「載入 7 日示範紀錄」預覽效果。" +
+          "</div>";
+        return;
+      }
+
+      const rows = filtered.map((r) =>
+        "<tr class=\"border-b border-slate-100 hover:bg-slate-50 transition\">" +
+          "<td class=\"py-3 px-3 text-xs font-bold text-slate-500 whitespace-nowrap\">" + escapeHtml(r.date) + "</td>" +
+          "<td class=\"py-3 px-3 text-sm font-bold text-slate-900 whitespace-nowrap\">" +
+            "<i class=\"fa-solid " + escapeHtml(r.icon || "fa-person-running") + " text-indigo-500 mr-2\"></i>" +
+            escapeHtml(r.name) +
+          "</td>" +
+          "<td class=\"py-3 px-3 text-xs text-slate-600 whitespace-nowrap\">" + escapeHtml(r.intensity) + "・" + r.mins + " 分鐘</td>" +
+          "<td class=\"py-3 px-3 text-xs font-mono text-slate-500 whitespace-nowrap\">MET " + Number(r.met).toFixed(1) + "</td>" +
+          "<td class=\"py-3 px-3 text-sm font-black text-amber-600 whitespace-nowrap\">-" + Number(r.kcal).toLocaleString("zh-TW") + " kcal</td>" +
+          "<td class=\"py-3 px-3 text-xs text-slate-500 max-w-[200px] truncate\">" + escapeHtml(r.note || "—") + "</td>" +
+          "<td class=\"py-3 px-3 text-right whitespace-nowrap\">" +
+            "<button type=\"button\" onclick=\"deleteRecord(" + r.id + ")\" class=\"text-xs text-slate-400 hover:text-rose-500 transition\" title=\"刪除\">" +
+              "<i class=\"fa-regular fa-trash-can\"></i>" +
+            "</button>" +
+          "</td>" +
+        "</tr>"
+      ).join("");
+
+      container.innerHTML =
+        "<div class=\"overflow-x-auto\">" +
+          "<table class=\"w-full text-left border-collapse\">" +
+            "<thead>" +
+              "<tr class=\"bg-slate-50 border-y border-slate-200 text-[11px] font-bold text-slate-500 uppercase\">" +
+                "<th class=\"py-2.5 px-3\">日期</th>" +
+                "<th class=\"py-2.5 px-3\">運動項目</th>" +
+                "<th class=\"py-2.5 px-3\">強度／時間</th>" +
+                "<th class=\"py-2.5 px-3\">MET</th>" +
+                "<th class=\"py-2.5 px-3\">消耗熱量</th>" +
+                "<th class=\"py-2.5 px-3\">備註</th>" +
+                "<th class=\"py-2.5 px-3 text-right\">操作</th>" +
+              "</tr>" +
+            "</thead>" +
+            "<tbody>" + rows + "</tbody>" +
+          "</table>" +
+        "</div>";
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showToast(ok ? successMsg : "瀏覽器阻擋自動複製，請手動複製內容");
+    }
+
+    function copyTodaySummary() {
+      const today = getLocalDateStr(0);
+      const todayList = getRecords().filter((r) => r.date === today);
+      const goal = Math.max(100, parseFloat(document.getElementById("goalInput").value) || 500);
+      if (todayList.length === 0) {
+        const c = getCurrentCalculation();
+        const text = "【運動熱量試算 " + today + "】\n項目：" + c.name + "（" + c.intensityLabel + " " + c.mins + " 分鐘）\n預估消耗：" + c.kcal + " kcal（MET " + c.effectiveMet.toFixed(1) + "）";
+        copyText(text, "今日尚無紀錄，已複製目前試算結果！");
+        return;
+      }
+      const totalKcal = todayList.reduce((acc, r) => acc + (r.kcal || 0), 0);
+      const totalMins = todayList.reduce((acc, r) => acc + (r.mins || 0), 0);
+      const lines = ["【運動熱量日記 " + today + "】"];
+      todayList.forEach((r, idx) => {
+        lines.push((idx + 1) + ". " + r.name + "（" + r.intensity + " " + r.mins + " 分）→ -" + r.kcal + " kcal" + (r.note ? "｜" + r.note : ""));
+      });
+      lines.push("合計：" + totalMins + " 分鐘，消耗 " + totalKcal + " kcal（目標 " + goal + " kcal，達成 " + Math.round((totalKcal / goal) * 100) + "%）");
+      copyText(lines.join("\n"), "已複製今日運動摘要！");
+    }
+
+    function exportCsv() {
+      const records = getRecords();
+      if (records.length === 0) {
+        showToast("目前尚無紀錄可匯出");
+        return;
+      }
+      const header = ["日期", "運動項目", "強度", "時間(分鐘)", "等效MET", "體重(kg)", "消耗熱量(kcal)", "備註"];
+      const csvEscape = (v) => {
+        const s = String(v == null ? "" : v).replace(/"/g, "\"\"");
+        return "\"" + s + "\"";
+      };
+      const rows = records.map((r) => [
+        r.date, r.name, r.intensity, r.mins, Number(r.met).toFixed(2), r.weight, r.kcal, r.note || ""
+      ].map(csvEscape).join(","));
+      const csvContent = "\uFEFF" + [header.map(csvEscape).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "calorie-log-" + getLocalDateStr(0) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出 CSV 紀錄檔！");
+    }
+
+    function setTdeeSex(sex) {
+      tdeeSex = sex;
+      const mBtn = document.getElementById("sexMaleBtn");
+      const fBtn = document.getElementById("sexFemaleBtn");
+      if (sex === "male") {
+        mBtn.className = "int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition";
+        fBtn.className = "rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition";
+      } else {
+        fBtn.className = "int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition";
+        mBtn.className = "rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition";
+      }
+      calcTdee();
+    }
+
+    function calcTdee() {
+      const age = Math.min(100, Math.max(15, parseFloat(document.getElementById("tdeeAge").value) || 30));
+      const height = Math.min(230, Math.max(120, parseFloat(document.getElementById("tdeeHeight").value) || 170));
+      const weight = Math.min(250, Math.max(30, parseFloat(document.getElementById("tdeeWeight").value) || 70));
+      const factor = parseFloat(document.getElementById("tdeeActivity").value) || 1.375;
+
+      const bmr = tdeeSex === "male"
+        ? Math.round(10 * weight + 6.25 * height - 5 * age + 5)
+        : Math.round(10 * weight + 6.25 * height - 5 * age - 161);
+      const tdee = Math.round(bmr * factor);
+      const bmi = weight / Math.pow(height / 100, 2);
+
+      let bmiTag = "正常範圍";
+      if (bmi < 18.5) bmiTag = "體重過輕";
+      else if (bmi >= 24 && bmi < 27) bmiTag = "過重";
+      else if (bmi >= 27) bmiTag = "肥胖範圍（衛福部成人標準）";
+
+      document.getElementById("tdeeBmrVal").textContent = bmr.toLocaleString("zh-TW");
+      document.getElementById("tdeeTotalVal").textContent = tdee.toLocaleString("zh-TW");
+      document.getElementById("tdeeCutMild").textContent = Math.max(bmr, tdee - 300).toLocaleString("zh-TW") + " kcal";
+      document.getElementById("tdeeCutStd").textContent = Math.max(bmr, tdee - 500).toLocaleString("zh-TW") + " kcal";
+      document.getElementById("tdeeBulk").textContent = (tdee + 250).toLocaleString("zh-TW") + " kcal";
+      document.getElementById("tdeeBmiText").textContent = bmi.toFixed(1) + "（" + bmiTag + "）";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    init();
+  </script>
+</body>
+</html>
