@@ -80,7 +80,7 @@
           <span id="modalBadge" class="text-xs font-bold text-amber-400 tracking-wider"></span>
           <h3 id="modalTitle" class="text-xl font-bold mt-0.5"></h3>
         </div>
-        <button onclick="closeUnitModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
+        <button onclick="closeUnitModal()" aria-label="關閉視窗" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -97,7 +97,7 @@
           <span class="text-xs font-bold text-amber-400 tracking-wider">高科大土木系碩專班書審資料（去識別化公開版）</span>
           <h3 class="text-xl font-bold mt-0.5">個人介紹｜楊智淵</h3>
         </div>
-        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
+        <button onclick="closeProfileModal()" aria-label="關閉視窗" class="text-slate-400 hover:text-white text-2xl leading-none px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -208,15 +208,15 @@
         workName: "AI 應用分享與客製化助理",
         icon: "fa-robot",
         color: "bg-purple-50 text-purple-600 border-purple-200",
-        summary: "客製化專屬 AI 助理（GEM / GPT），固定輸出格式以協助土木工程日常作業。",
+        summary: "將每日工程主題早安／晚安問候圖流程封裝為客製化 AI 助理，規範雙時段光影、橘貓角色配置與繁體中文留白排版。",
         details: [
-          "設定專屬系統指令與輸出規範，提升重複性文件處理效率。",
-          "展示實際對話與產出截圖，並提供公開分享網址。"
+          "建立完整系統指令（System Prompt），兼顧工程場景不重複輪替與長輩易讀的視覺風格。",
+          "免登入公開展示頁內建完整指令複製與互動式問候圖指令產生器，點擊下方按鈕即可體驗。"
         ],
         images: ["images/unit3.jpg"],
         youtubeEmbed: "",
         links: [
-          { label: "開啟自製 GEM / GPT", url: "#", primary: true }
+          { label: "開啟自製助理展示頁", url: "./unit3.html", primary: true }
         ]
       },
       {
@@ -381,7 +381,7 @@
       if (u.youtubeEmbed) {
         bodyHtml += `
           <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-            <iframe class="w-full h-full" src="${u.youtubeEmbed}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <iframe class="w-full h-full" src="${u.youtubeEmbed}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
         `;
       } else if (u.id === 4) {
@@ -398,7 +398,7 @@
         bodyHtml += `<div class="space-y-3">` + u.images.map((src) => `
           <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
             <img src="${src}" alt="${u.workName}" class="w-full h-auto object-contain max-h-[420px] mx-auto"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              onerror="if(!this.dataset.triedJpeg && this.src.toLowerCase().endsWith('.jpg')){this.dataset.triedJpeg='1';this.src=this.src.replace(/\\.jpg$/i,'.jpeg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
             <div class="hidden flex-col items-center justify-center py-8 px-4 text-center text-slate-400 text-sm">
               <i class="fa-regular fa-image text-3xl mb-2"></i>
               <p class="font-bold text-slate-500">預留圖片位置：${src}</p>

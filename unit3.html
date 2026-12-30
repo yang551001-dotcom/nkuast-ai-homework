@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元3】自製 GEM / GPT｜工程主題問候圖生成助理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .tab-active {
+      background-color: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+    .pill-active {
+      background-color: #0f172a;
+      color: #fbbf24;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="space-y-2.5">
+        <div class="inline-flex items-center gap-2 bg-purple-500/20 text-purple-200 text-xs font-bold px-3 py-1 rounded-full border border-purple-400/30">
+          <i class="fa-solid fa-robot"></i>
+          <span>單元 3｜自製 GEM / GPT（免登入公開展示版）</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-black tracking-tight">
+          工程主題問候圖生成助理
+        </h1>
+        <p class="text-slate-300 max-w-2xl leading-relaxed text-sm md:text-base">
+          將日常發送給家人長輩的早安／晚安問候圖流程封裝成客製化 AI 助理。透過固定系統指令（System Prompt），穩定控管雙時段光影氛圍、不重複工程場景、可愛橘貓角色位置與乾淨的繁體中文留白排版。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-table-cells text-amber-400"></i> 返回九宮格首頁
+        </a>
+        <a href="#builder" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 互動指令產生器
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 flex-grow w-full space-y-8">
+
+    <!-- 公開說明提示 -->
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-emerald-900">
+      <i class="fa-solid fa-shield-halved text-emerald-600 text-lg mt-0.5 shrink-0"></i>
+      <p class="leading-relaxed">
+        <strong>免登入說明：</strong>由於個人帳號下的 Gemini Gem 或 ChatGPT Custom GPT 分享頁面常受平台登入權限限制，本頁完整公開此助理的<strong>設計架構、系統指令（System Prompt）與互動式指令產生器</strong>。審查者免登入即可檢視規格，也能一鍵複製指令至任一對話式 AI 工具重現成果。
+      </p>
+    </div>
+
+    <!-- 區塊 1：成品示範與設計亮點 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- 左側：實際生成成品 -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-regular fa-image text-amber-500"></i> 實際產出範例
+            </h2>
+            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">早安 06:00 模式</span>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <img
+              src="./images/unit3.jpg"
+              alt="工程主題早安圖示範：早安 工程啟航・平安順遂"
+              class="w-full h-auto object-contain max-h-[420px] mx-auto"
+              onerror="if(!this.dataset.triedJpeg){this.dataset.triedJpeg='1';this.src='./images/unit3.jpeg';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');}"
+            />
+            <div class="hidden flex-col items-center justify-center py-12 px-4 text-center text-slate-300 text-sm">
+              <i class="fa-regular fa-image text-3xl mb-2"></i>
+              <p class="font-bold">圖片讀取失敗：./images/unit3.jpg</p>
+              <p class="text-xs text-slate-400 mt-1">請確認 images/unit3.jpg 已與本頁一同上傳至 GitHub</p>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+          範例構圖：深藍破曉窗景與遠方塔吊、暖黃檯燈、藍圖捲圖與白色安全帽、黃色雷射測距儀、右下角寫實橘貓，中央乾淨留白呈現「早安｜工程啟航・平安順遂」。
+        </p>
+      </div>
+
+      <!-- 右側：四大核心設計規則 + 對照表 -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mb-2.5">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">雙時段節奏與氛圍</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              區分<strong>早安（06:00 工程啟航）</strong>與<strong>晚安（17:25 平安收工）</strong>，自動匹配晨曦破曉或黃昏暖燈光影。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center mb-2.5">
+              <i class="fa-solid fa-cat"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">固定 IP 角色記憶點</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              靈感參考高雄在地貓咪意象「蜜柑站長」，於畫面<strong>左下或右下角</strong>配置寫實可愛橘貓，替硬派工地增添溫度。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center mb-2.5">
+              <i class="fa-solid fa-compass-drafting"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">不重複工程場景庫</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              涵蓋藍圖辦公桌、鋼構橋梁、測量儀器、工區晨昏與高架軌道等主題，降低連續發送的視覺疲乏。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-2.5">
+              <i class="fa-solid fa-font"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm">繁中留白與清晰排版</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              強制保留乾淨負空間，僅置入簡短、不花俏的繁體中文問候語，避免 AI 文字變形與長輩閱讀負擔。
+            </p>
+          </div>
+        </div>
+
+        <!-- 比較表 -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 font-bold text-xs text-slate-700">
+            與傳統網路轉傳問候圖之差異對照
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 font-bold">比較項目</th>
+                  <th class="px-4 py-2.5 font-bold">傳統轉傳圖片</th>
+                  <th class="px-4 py-2.5 font-bold text-amber-700">本客製化助理產出</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2.5 font-bold text-slate-800">視覺辨識度</td>
+                  <td class="px-4 py-2.5">花朵風景搭高飽和粗字</td>
+                  <td class="px-4 py-2.5">沉穩工程光影＋固定橘貓 IP</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-bold text-slate-800">內容重複率</td>
+                  <td class="px-4 py-2.5">容易重複且缺乏個人連結</td>
+                  <td class="px-4 py-2.5">指令內建不重複場景輪替規則</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-bold text-slate-800">產製效率</td>
+                  <td class="px-4 py-2.5">需手動找圖或修圖排版</td>
+                  <td class="px-4 py-2.5">一句指令即生成，可跨平台重現</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 2：互動式指令產生器 -->
+    <section id="builder" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-amber-400"></i> 互動式問候圖指令產生器
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">選擇條件即可即時組出結構化生圖提示詞，貼進 Gemini、ChatGPT 或其他繪圖工具就能直接產圖。</p>
+        </div>
+        <button type="button" onclick="randomizeConfig()" class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-3.5 py-2 rounded-lg text-xs font-bold transition shrink-0">
+          <i class="fa-solid fa-shuffle"></i> 隨機搭配一組
+        </button>
+      </div>
+
+      <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側設定欄位 -->
+        <div class="lg:col-span-6 space-y-5 text-sm">
+          <!-- 時段 -->
+          <div>
+            <label class="block font-bold text-slate-800 mb-2">1. 問候時段</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btnMorning" onclick="setPeriod('morning')" class="pill-active border rounded-xl px-3 py-2.5 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-sun"></i> 早安（06:00 工程啟航）
+              </button>
+              <button type="button" id="btnEvening" onclick="setPeriod('evening')" class="bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-2.5 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-moon"></i> 晚安（17:25 平安收工）
+              </button>
+            </div>
+          </div>
+
+          <!-- 場景 -->
+          <div>
+            <label for="sceneSelect" class="block font-bold text-slate-800 mb-2">2. 工程主題場景</label>
+            <select id="sceneSelect" onchange="buildPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="blueprint">藍圖繪製桌與塔吊窗景（安全帽、測距儀、檯燈）</option>
+              <option value="bridge">鋼構斜張橋與港灣景緻（橋墩結構與柔和光影）</option>
+              <option value="site">公共工程工區晨昏（整潔圍籬、吊車剪影與安全帽）</option>
+              <option value="survey">測量經緯儀與都會軸線（三腳架、圖板與開闊視野）</option>
+              <option value="metro">捷運高架軌道與綠意街景（流線橋墩與建築光影）</option>
+              <option value="tunnel">混凝土拱形結構量體（簡潔幾何光影與空間層次）</option>
+              <option value="random">由 AI 隨機安排（排除近期重複場景）</option>
+            </select>
+          </div>
+
+          <!-- 貓咪位置 & 圖片比例 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="catSelect" class="block font-bold text-slate-800 mb-2">3. 寫實橘貓位置</label>
+              <select id="catSelect" onchange="buildPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="random">隨機（左下角或右下角）</option>
+                <option value="bottom-right">畫面右下角</option>
+                <option value="bottom-left">畫面左下角</option>
+              </select>
+            </div>
+            <div>
+              <label for="ratioSelect" class="block font-bold text-slate-800 mb-2">4. 圖片比例</label>
+              <select id="ratioSelect" onchange="buildPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="1:1">1:1 方形（LINE 分享最穩）</option>
+                <option value="4:5">4:5 直式（手機畫面滿版）</option>
+                <option value="16:9">16:9 橫式（電腦／簡報適用）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 副標短句 -->
+          <div>
+            <label for="subtitleInput" class="block font-bold text-slate-800 mb-2">5. 畫面副標短句（建議 8 字內，避免 AI 寫錯字）</label>
+            <input id="subtitleInput" type="text" value="工程啟航・平安順遂" oninput="buildPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="輸入簡短祝福語" />
+            <div id="phraseChips" class="flex flex-wrap gap-2 mt-2"></div>
+          </div>
+        </div>
+
+        <!-- 右側即時預覽與複製 -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <label for="generatedPrompt" class="font-bold text-slate-800 text-sm">即時生成之繪圖提示詞</label>
+            <span class="text-xs text-slate-500">純前端即時組裝</span>
+          </div>
+          <textarea
+            id="generatedPrompt"
+            readonly
+            class="w-full flex-grow min-h-[260px] rounded-xl bg-slate-900 text-slate-100 p-4 text-xs sm:text-sm leading-relaxed font-mono border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+          ></textarea>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">複製後可直接貼至 Gemini / ChatGPT 生圖</span>
+            <button type="button" onclick="copyTextById('generatedPrompt', this)" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-2 rounded-lg shadow-sm transition text-sm">
+              <i class="fa-regular fa-copy"></i> 複製此組生成指令
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 3：公開 System Prompt（雙分頁） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-code text-purple-600"></i> 助理核心指令公開（System Prompt）
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">可直接貼入 Gemini Gems 的「指示」欄位，或 ChatGPT Custom GPT 的「Instructions」欄位。</p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" id="tabSystem" onclick="switchPromptTab('system')" class="tab-active px-3.5 py-1.5 rounded-lg border text-xs font-bold transition">
+            完整系統指令
+          </button>
+          <button type="button" id="tabQuick" onclick="switchPromptTab('quick')" class="bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+            每日一句呼叫範本
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <!-- 分頁 1：完整 System Prompt -->
+        <div id="panelSystem" class="space-y-3">
+          <pre id="systemPromptText" class="bg-slate-900 text-slate-100 rounded-xl p-5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono overflow-x-auto border border-slate-700"># 角色設定
+你是一位專精於「土木與營建工程美學」的早安／晚安問候圖視覺設計師，協助使用者每天產出風格沉穩、具質感且溫暖的問候卡片，用於傳送給家人長輩（LINE 分享）。
+
+# 核心產圖規則
+1. 雙時段光影區隔：
+   - 早安模式（06:00）：採用破曉深藍、柔和晨曦金光與清新室內外對比，傳達「平靜展開新的一天」。
+   - 晚安模式（17:25）：採用黃昏暖橘夕照、工地收工後的靜謐燈光與溫馨室內光影，傳達「今日辛苦了，好好休息」。
+2. 不重複工程主題：
+   - 每次生成時須主動輪替土木／建築元素（如：工程藍圖繪製桌、塔吊天際線、鋼構橋梁、測量儀器、安全帽與雷射測距儀、捷運高架線條等）。
+   - 嚴禁連續使用相同構圖與相同視角。
+3. 固定可愛 IP 角色：
+   - 靈感參考高雄在地貓咪意象「蜜柑站長」，於畫面【左下角】或【右下角】隨機擇一放置一隻寫實風格、毛色溫潤的可愛橘白貓咪。
+   - 貓咪姿態自然安靜（趴臥、小憩或望向窗外），不得喧賓奪主或遮擋主要工程物件與文字區。
+4. 繁體中文排版與留白規範：
+   - 必須在畫面中上方或潔淨背景區預留充足負空間。
+   - 僅顯示兩行簡短文字：第一行大字（「早安」或「晚安」），第二行 8 字內短句（如「工程啟航・平安順遂」或「今日圓滿・平安順遂」）。
+   - 使用簡潔乾淨的現代黑體／明體無襯線質感，白色或淺米色文字，禁止浮誇金邊、立體陰影或傳統花俏長輩圖風格。
+5. 視覺品質限制：
+   - 寫實紀實攝影風格，電影感景深，光影自然。
+   - 畫面不得出現英文亂碼、無意義符號或變形文字。
+
+# 互動流程
+- 當使用者僅輸入「早安」或「晚安」時，直接隨機挑選一組未重複的工程場景與貓咪角落位置生成圖片，並簡短附上一行今日主題說明。
+- 若使用者指定場景或祝福語，則優先依照使用者條件調整並保持上述風格規範。</pre>
+          <div class="flex justify-end">
+            <button type="button" onclick="copyTextById('systemPromptText', this)" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+              <i class="fa-regular fa-copy text-amber-400"></i> 複製完整系統指令
+            </button>
+          </div>
+        </div>
+
+        <!-- 分頁 2：快速呼叫範本 -->
+        <div id="panelQuick" class="hidden space-y-3">
+          <pre id="quickPromptText" class="bg-slate-900 text-slate-100 rounded-xl p-5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono overflow-x-auto border border-slate-700">【早安快捷指令（06:00）】
+早安！請隨機挑選一個未重複的土木工程晨曦場景，橘貓放在左下或右下角，留白寫「早安」與 8 字內正向短句，寫實攝影風、無英文亂碼。
+
+【晚安快捷指令（17:25）】
+晚安！請隨機挑選一個未重複的公共工程收工黃昏或夜燈場景，橘貓放在左下或右下角，留白寫「晚安」與「今日圓滿・平安順遂」風格短句，色調溫馨放鬆、寫實攝影風。
+
+【指定節氣／天氣變化】
+早安，今天高雄降雨／微涼，請融入雨滴玻璃窗景與工程藍圖桌，橘貓在右下角陪喝熱咖啡，文字簡短清晰即可。</pre>
+          <div class="flex justify-end">
+            <button type="button" onclick="copyTextById('quickPromptText', this)" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+              <i class="fa-regular fa-copy text-amber-400"></i> 複製快速呼叫範本
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 4：自行部署重現步驟 -->
+    <section class="bg-slate-100 rounded-2xl border border-slate-200 p-6">
+      <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-list-ol text-amber-600"></i> 三步驟重現這顆自製助理
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="bg-white rounded-xl p-4 border border-slate-200">
+          <span class="inline-block text-xs font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded mb-2">步驟 1</span>
+          <p class="font-bold text-slate-900">複製完整系統指令</p>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">點上方「複製完整系統指令」，完整保留雙時段、橘貓 IP 與留白規則。</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200">
+          <span class="inline-block text-xs font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded mb-2">步驟 2</span>
+          <p class="font-bold text-slate-900">建立 Gem 或 Custom GPT</p>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">開啟 Gemini 新增 Gem（或 ChatGPT 建立 GPT），貼上指令並命名為「工程主題問候圖助理」。</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200">
+          <span class="inline-block text-xs font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded mb-2">步驟 3</span>
+          <p class="font-bold text-slate-900">輸入「早安／晚安」產圖</p>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">只需輸入時段關鍵字即可直接產出不重複問候圖，也能搭配上方互動產生器微調。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 3《自製 GEM / GPT》</p>
+      <p>純前端 RWD 網頁｜公開免登入・去識別化展示</p>
+    </div>
+  </footer>
+
+  <script>
+    let currentPeriod = "morning";
+
+    const PHRASE_PRESETS = {
+      morning: ["工程啟航・平安順遂", "晨曦出發・順心安康", "步步穩健・今日順利"],
+      evening: ["今日圓滿・平安收工", "辛苦一天・放鬆歇息", "燈火相伴・晚安好眠"]
+    };
+
+    const SCENE_DESCRIPTIONS = {
+      blueprint: {
+        morning: "木質辦公桌上擺放工程藍圖捲圖、比例尺、白色安全帽、黃色雷射測距儀與一杯熱咖啡，暖黃檯燈點亮桌面；大片黑框玻璃窗外為破曉深藍天色與多座城市塔吊剪影。",
+        evening: "木質辦公桌整齊收納著工程藍圖與白色安全帽，暖黃檯燈與窗外暮色城市燈火相互輝映，氣氛沉穩安詳。"
+      },
+      bridge: {
+        morning: "遠眺氣勢宏偉的鋼構斜張橋與平靜港灣水面，淡金色晨光灑落橋塔與拉索，構圖俐落開闊。",
+        evening: "黃昏暖橘餘暉映照港灣斜張橋，橋體燈光初亮、海面波光粼粼，寧靜而具力量感。"
+      },
+      site: {
+        morning: "整潔有序的公共工程工區外景，晨曦照在白色安全帽與遠方塔吊上，展現井然有序且充滿朝氣的開工氛圍。",
+        evening: "收工後的公共工程工區靜謐安穩，天邊染上深藍與暖橘晚霞，柔和工區景觀燈亮起。"
+      },
+      survey: {
+        morning: "前景擺設架設妥當的黃色測量經緯儀與三腳架，背景是清朗都會街道與遠方正在成形的天際線，光影通透。",
+        evening: "暮光時刻的都會大道旁，收齊的測量儀器與柔和街燈構成沉穩而有溫度的工程日常畫面。"
+      },
+      metro: {
+        morning: "流線型現代捷運高架橋墩與翠綠行道樹交錯，清晨陽光斜射形成乾淨幾何光影，展現城市交通建設之美。",
+        evening: "傍晚時分捷運高架軌道沐浴在溫暖暮色之中，下方街燈次第亮起，傳遞平安歸途的安心感。"
+      },
+      tunnel: {
+        morning: "簡潔俐落的清水模混凝土拱形建築量體，清晨自然光從開闊處灑落，形成柔和漸層與空間秩序。",
+        evening: "黃昏暖光勾勒混凝土拱形結構的簡潔輪廓，搭配暖色投射燈，呈現安靜沉澱的建築美感。"
+      },
+      random: {
+        morning: "由 AI 隨機設計一組未重複的現代土木／營建工程晨曦場景（如藍圖桌、橋梁、工地、高架軌道或測量現場），構圖乾淨穩重。",
+        evening: "由 AI 隨機設計一組未重複的現代土木／營建工程黃昏或收工夜燈場景，色調溫馨放鬆、具生活溫度。"
+      }
+    };
+
+    const CAT_POS = {
+      random: "畫面左下角或右下角（隨機擇一，不遮擋主景與文字）",
+      "bottom-right": "畫面右下角",
+      "bottom-left": "畫面左下角"
+    };
+
+    function renderPhraseChips() {
+      const container = document.getElementById("phraseChips");
+      const list = PHRASE_PRESETS[currentPeriod];
+      container.innerHTML = list.map((p) => `
+        <button type="button" onclick="applyPhrase('${p}')" class="text-xs px-2.5 py-1 rounded-full border border-slate-300 bg-slate-50 hover:bg-amber-100 hover:border-amber-400 text-slate-600 transition">
+          ${p}
+        </button>
+      `).join("");
+    }
+
+    function applyPhrase(text) {
+      document.getElementById("subtitleInput").value = text;
+      buildPrompt();
+    }
+
+    function setPeriod(period) {
+      currentPeriod = period;
+      const btnM = document.getElementById("btnMorning");
+      const btnE = document.getElementById("btnEvening");
+      const inactiveCls = "bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-2.5 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2";
+      const activeCls = "pill-active border rounded-xl px-3 py-2.5 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2";
+
+      if (period === "morning") {
+        btnM.className = activeCls;
+        btnE.className = inactiveCls;
+      } else {
+        btnE.className = activeCls;
+        btnM.className = inactiveCls;
+      }
+
+      document.getElementById("subtitleInput").value = PHRASE_PRESETS[period][0];
+      renderPhraseChips();
+      buildPrompt();
+    }
+
+    function buildPrompt() {
+      const sceneKey = document.getElementById("sceneSelect").value;
+      const catKey = document.getElementById("catSelect").value;
+      const ratio = document.getElementById("ratioSelect").value;
+      const subtitle = (document.getElementById("subtitleInput").value || "").trim() || PHRASE_PRESETS[currentPeriod][0];
+      const titleWord = currentPeriod === "morning" ? "早安" : "晚安";
+      const moodDesc = currentPeriod === "morning"
+        ? "清晨 06:00 破曉氛圍，深藍微亮天色搭配溫暖重點光源，沉穩有朝氣。"
+        : "傍晚 17:25 黃昏收工氛圍，暮色藍調搭配溫馨暖黃燈光，柔和令人放鬆。";
+
+      const sceneText = SCENE_DESCRIPTIONS[sceneKey][currentPeriod];
+      const catText = CAT_POS[catKey];
+
+      const prompt = [
+        `請生成一張【${titleWord}】工程主題問候卡片（比例 ${ratio}），採寫實紀實攝影風格、電影感自然景深。`,
+        `【光影氛圍】${moodDesc}`,
+        `【主場景】${sceneText}`,
+        `【固定角色】於${catText}放置一隻寫實風格、毛色溫潤的可愛橘白貓咪（靈感參考高雄在地貓咪意象「蜜柑站長」），安靜趴臥或休憩，自然融入光影。`,
+        `【繁體中文排版】於畫面上方或中段乾淨留白背景區，以簡潔無襯線現代字體置中排入兩行清晰文字：`,
+        `第一行大字：「${titleWord}」`,
+        `第二行小字：「${subtitle}」`,
+        `【禁忌與品質】字體保持白色或淺米色、俐落好閱讀；禁止浮誇金邊、立體文字效果、多餘英文、亂碼或傳統花俏長輩圖視覺元素。`
+      ].join("\n\n");
+
+      document.getElementById("generatedPrompt").value = prompt;
+    }
+
+    function randomizeConfig() {
+      const periods = ["morning", "evening"];
+      const scenes = Object.keys(SCENE_DESCRIPTIONS);
+      const cats = ["bottom-left", "bottom-right"];
+      const pickedPeriod = periods[Math.floor(Math.random() * periods.length)];
+      const pickedScene = scenes[Math.floor(Math.random() * scenes.length)];
+      const pickedCat = cats[Math.floor(Math.random() * cats.length)];
+
+      document.getElementById("sceneSelect").value = pickedScene;
+      document.getElementById("catSelect").value = pickedCat;
+      setPeriod(pickedPeriod);
+      const phrases = PHRASE_PRESETS[pickedPeriod];
+      document.getElementById("subtitleInput").value = phrases[Math.floor(Math.random() * phrases.length)];
+      buildPrompt();
+    }
+
+    function switchPromptTab(tab) {
+      const tabSys = document.getElementById("tabSystem");
+      const tabQ = document.getElementById("tabQuick");
+      const panelSys = document.getElementById("panelSystem");
+      const panelQ = document.getElementById("panelQuick");
+      const idleCls = "bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 px-3.5 py-1.5 rounded-lg text-xs font-bold transition";
+      const actCls = "tab-active px-3.5 py-1.5 rounded-lg border text-xs font-bold transition";
+
+      if (tab === "system") {
+        tabSys.className = actCls;
+        tabQ.className = idleCls;
+        panelSys.classList.remove("hidden");
+        panelQ.classList.add("hidden");
+      } else {
+        tabQ.className = actCls;
+        tabSys.className = idleCls;
+        panelQ.classList.remove("hidden");
+        panelSys.classList.add("hidden");
+      }
+    }
+
+    function copyTextById(id, btnEl) {
+      const el = document.getElementById(id);
+      const text = el.tagName === "TEXTAREA" || el.tagName === "INPUT" ? el.value : el.innerText;
+
+      const showCopied = () => {
+        const originalHtml = btnEl.innerHTML;
+        btnEl.innerHTML = `<i class="fa-solid fa-check"></i> 已複製！`;
+        btnEl.disabled = true;
+        setTimeout(() => {
+          btnEl.innerHTML = originalHtml;
+          btnEl.disabled = false;
+        }, 1800);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+      } else {
+        fallbackCopy(text, showCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        cb();
+      } catch (e) {
+        alert("自動複製受阻，請手動全選文字複製。");
+      }
+      document.body.removeChild(ta);
+    }
+
+    renderPhraseChips();
+    buildPrompt();
+  </script>
+</body>
+</html>
