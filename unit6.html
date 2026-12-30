@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元6】資料庫平台與 GAS 實戰｜GIS 建築物維護通報系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頁首 Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="space-y-2.5">
+        <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-200 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>單元 6｜資料庫平台與 GAS 實戰（免登入公開展示版）</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-black tracking-tight">
+          GIS 建築物維護通報系統
+        </h1>
+        <p class="text-slate-300 max-w-2xl leading-relaxed text-sm md:text-base">
+          以 Google Apps Script（GAS）建置無伺服器（Serverless）行動報修系統：前端整合 Tailwind CSS、手機 GPS 定位與 Canvas 影像壓縮，後端透過 <code>doGet</code> 渲染頁面與 <code>saveRepairData</code> 自動將照片存入 Google Drive、明細寫入 Google Sheets。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-table-cells text-amber-400"></i> 返回九宮格首頁
+        </a>
+        <a href="#simulator" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-mobile-screen-button"></i> 互動通報模擬器
+        </a>
+        <a id="headerLiveGasBtn" href="#" class="hidden inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> 開啟正式 GAS 系統
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 flex-grow w-full space-y-8">
+
+    <!-- 公開免登入與安全去識別化提示 -->
+    <div id="liveBanner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-emerald-900">
+      <i class="fa-solid fa-shield-halved text-emerald-600 text-lg mt-0.5 shrink-0"></i>
+      <p id="liveBannerText" class="leading-relaxed">
+        <strong>免登入公開展示說明：</strong>本頁採純前端互動模擬（資料僅暫存於瀏覽器記憶體，重新整理即重置），審查者免登入即可完整實測 GPS 定位、Canvas 照片壓縮與 Google Sheets 寫入流程，也不會污染正式資料庫。真實系統之 Email、試算表 ID 等設定已做去識別化處理。
+      </p>
+    </div>
+
+    <!-- 區塊 1：系統架構流程（無伺服器 Serverless 設計） -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-emerald-600"></i> 系統架構與資料流（Serverless 全端串接）
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">零租用伺服器成本，以 Google Workspace 生態系完成「前端定位採集 → 雲端圖檔儲存 → 試算表結構化入庫」。</p>
+        </div>
+        <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full self-start sm:self-auto">
+          GAS Web App 架構
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 relative">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+          <p class="text-xs font-bold text-emerald-700">STEP 1｜前端（Index.html）</p>
+          <h3 class="font-bold text-slate-900 mt-0.5">Tailwind CSS 行動表單</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            由 <code>doGet()</code> 渲染手機友善介面，提供外牆裂縫、管線漏水/破損、結構剝落等損壞類別選單。
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 relative">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <p class="text-xs font-bold text-blue-700">STEP 2｜裝置感測與壓縮</p>
+          <h3 class="font-bold text-slate-900 mt-0.5">GPS 定位＋Canvas 縮圖</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            透過 Geolocation API 擷取經緯度，並以 HTML5 Canvas 壓縮現場照片降低傳輸體積與逾時風險。
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 relative">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-gears"></i>
+          </div>
+          <p class="text-xs font-bold text-amber-700">STEP 3｜後端（程式碼.gs）</p>
+          <h3 class="font-bold text-slate-900 mt-0.5">saveRepairData() 處理</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            接收前端表單與壓縮圖檔，解碼儲存照片至 Google Drive 並取得連結，再寫入結構化報修紀錄。
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 relative">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-table"></i>
+          </div>
+          <p class="text-xs font-bold text-purple-700">STEP 4｜資料庫與存檔</p>
+          <h3 class="font-bold text-slate-900 mt-0.5">Sheets + Drive 雙歸檔</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Google Sheets 自動留存時間戳記、座標、損壞類型與說明，便於後續 GIS 地圖視覺化與派工統計。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 2：免登入互動模擬器（可真實體驗 GPS 與 Canvas 壓縮） -->
+    <section id="simulator" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-mobile-screen-button text-amber-400"></i> 行動報修前端互動模擬器（免登入體驗）
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">
+            實際測試 Geolocation GPS 擷取、瀏覽器 Canvas 照片壓縮，以及模擬呼叫 <code>saveRepairData()</code> 寫入下方試算表預覽區。
+          </p>
+        </div>
+        <span class="text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full self-start sm:self-auto">
+          模擬模式｜不上傳外部伺服器
+        </span>
+      </div>
+
+      <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左欄：模擬手機通報表單 -->
+        <form id="repairForm" class="lg:col-span-5 space-y-4 text-sm" onsubmit="handleSimulateSubmit(event)">
+          <div>
+            <label for="damageType" class="block font-bold text-slate-800 mb-1.5">1. 損壞類別</label>
+            <select id="damageType" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="外牆裂縫">外牆裂縫</option>
+              <option value="管線漏水/破損">管線漏水/破損</option>
+              <option value="結構剝落">結構剝落</option>
+              <option value="地坪破損/凹凸">地坪破損/凹凸</option>
+              <option value="照明/電力設備異常">照明/電力設備異常</option>
+              <option value="其他建築維護事項">其他建築維護事項</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="severity" class="block font-bold text-slate-800 mb-1.5">2. 緊急程度</label>
+              <select id="severity" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="輕微">輕微（例行追蹤）</option>
+                <option value="中度" selected>中度（安排修繕）</option>
+                <option value="緊急">緊急（立即防護）</option>
+              </select>
+            </div>
+            <div>
+              <label for="locationNote" class="block font-bold text-slate-800 mb-1.5">3. 位置描述</label>
+              <input id="locationNote" type="text" value="A棟 3F 東側外牆" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="棟別／樓層／方位" required />
+            </div>
+          </div>
+
+          <!-- GPS 定位模擬 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-800">4. GPS 經緯度座標</label>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="getRealGPS()" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold transition">
+                  <i class="fa-solid fa-crosshairs"></i> 實機定位
+                </button>
+                <button type="button" onclick="fillDemoGPS()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold transition">
+                  填入模擬座標
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="gpsLat" type="text" value="22.650000" placeholder="緯度 Latitude" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input id="gpsLng" type="text" value="120.320000" placeholder="經度 Longitude" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <p id="gpsStatus" class="text-xs text-slate-500 mt-1">目前為展示用模擬座標，可點擊「實機定位」測試瀏覽器 GPS 授權。</p>
+          </div>
+
+          <!-- Canvas 照片壓縮實測 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="photoInput" class="font-bold text-slate-800">5. 現場照片（Canvas 即時壓縮實測）</label>
+              <button type="button" onclick="generateSampleCanvasPhoto()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 產生測試圖
+              </button>
+            </div>
+            <input id="photoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer border border-slate-300 rounded-xl p-1.5 bg-slate-50" />
+            <div id="compressBox" class="mt-2.5 hidden rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
+              <img id="compressPreview" src="" alt="壓縮後預覽" class="w-16 h-16 object-cover rounded-lg border border-slate-300 shrink-0" />
+              <div class="text-xs text-slate-600 space-y-0.5 min-w-0">
+                <p class="font-bold text-slate-800">Canvas 壓縮完成（最長邊 800px / JPEG 0.7）</p>
+                <p id="compressStats" class="font-mono text-emerald-700"></p>
+                <p class="text-slate-400 truncate">實際系統會將此壓縮結果交由後端寫入 Google Drive。</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="repairDesc" class="block font-bold text-slate-800 mb-1.5">6. 損壞狀況補充說明</label>
+            <textarea id="repairDesc" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none" placeholder="請描述裂縫長度、滲水頻率或現場影響範圍">牆面可見斜向細微裂縫約 35 公分，雨後暫無滲水跡象。</textarea>
+          </div>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition text-sm">
+            <i class="fa-solid fa-paper-plane"></i> 模擬送出通報（寫入右側試算表預覽）
+          </button>
+          <p id="submitToast" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center"></p>
+        </form>
+
+        <!-- 右欄：模擬 Google Sheets 資料庫檢視 -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-table-cells-large text-emerald-600"></i>
+                模擬 Google Sheets 寫入結果預覽
+              </h3>
+              <p class="text-xs text-slate-500">對應後端 <code>saveRepairData()</code> 寫入的欄位結構（含 2 筆預設展示資料）。</p>
+            </div>
+            <button type="button" onclick="exportMockCSV()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+              <i class="fa-solid fa-file-csv text-emerald-600"></i> 匯出 CSV
+            </button>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden flex-grow flex flex-col">
+            <div class="overflow-x-auto flex-grow">
+              <table class="w-full text-xs text-left min-w-[600px]">
+                <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2.5 font-bold whitespace-nowrap">通報時間</th>
+                    <th class="px-3 py-2.5 font-bold whitespace-nowrap">損壞類別</th>
+                    <th class="px-3 py-2.5 font-bold whitespace-nowrap">緊急程度</th>
+                    <th class="px-3 py-2.5 font-bold">位置與說明</th>
+                    <th class="px-3 py-2.5 font-bold whitespace-nowrap">GPS 座標</th>
+                    <th class="px-3 py-2.5 font-bold whitespace-nowrap">圖檔</th>
+                  </tr>
+                </thead>
+                <tbody id="mockSheetBody" class="divide-y divide-slate-100 text-slate-700 bg-white">
+                  <!-- 由 JS 渲染 -->
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-slate-50 border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs text-slate-500">
+              <span id="rowCountLabel">目前筆數：2 筆</span>
+              <span>註：模擬紀錄僅存於瀏覽器記憶體</span>
+            </div>
+          </div>
+
+          <!-- JSON Payload 檢視 -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-700">最近一次送出之資料封包結構（示意 JSON）</span>
+              <span class="text-[11px] text-slate-400">傳遞至 google.script.run.saveRepairData</span>
+            </div>
+            <pre id="payloadPreview" class="bg-slate-900 text-emerald-300 rounded-xl p-3.5 text-[11px] leading-relaxed font-mono overflow-x-auto max-h-36 border border-slate-700">尚未送出模擬資料。點左側「模擬送出通報」即可檢視傳遞給 GAS 後端的欄位結構。</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 3：實際畫面截圖預留區 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-regular fa-image text-emerald-600"></i> 實機系統介面截圖
+          </h2>
+          <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">images/unit6.jpg</span>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img
+            src="./images/unit6.jpg"
+            alt="GIS 建築物維護通報系統實機介面截圖"
+            class="w-full h-auto object-contain max-h-[380px] mx-auto"
+            onerror="if(!this.dataset.triedJpeg){this.dataset.triedJpeg='1';this.src='./images/unit6.jpeg';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');}"
+          />
+          <div class="hidden flex-col items-center justify-center py-12 px-4 text-center text-slate-400 text-sm">
+            <i class="fa-regular fa-image text-3xl mb-2"></i>
+            <p class="font-bold text-slate-500">預留截圖位置：./images/unit6.jpg</p>
+            <p class="text-xs mt-1">將 GAS 報修系統手機畫面截圖上傳至 images/ 資料夾即可自動顯示</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-table text-amber-500"></i> Google 試算表寫入成果截圖
+          </h2>
+          <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">images/unit6-sheet.jpg</span>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img
+            src="./images/unit6-sheet.jpg"
+            alt="Google 試算表報修紀錄寫入截圖"
+            class="w-full h-auto object-contain max-h-[380px] mx-auto"
+            onerror="if(!this.dataset.triedJpeg){this.dataset.triedJpeg='1';this.src='./images/unit6-sheet.jpeg';}else{this.style.display='none';this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('flex');}"
+          />
+          <div class="hidden flex-col items-center justify-center py-12 px-4 text-center text-slate-400 text-sm">
+            <i class="fa-solid fa-table text-3xl mb-2"></i>
+            <p class="font-bold text-slate-500">預留截圖位置：./images/unit6-sheet.jpg</p>
+            <p class="text-xs mt-1">將去識別化測試資料寫入後的試算表截圖放入 images/ 即可自動顯示</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊 4：技術規格與部署維運重點 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 font-bold text-sm text-slate-800">
+          核心模組與技術棧對照
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-bold">檔案／模組</th>
+                <th class="px-4 py-2.5 font-bold">主要技術</th>
+                <th class="px-4 py-2.5 font-bold">功能說明</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-600">
+              <tr>
+                <td class="px-4 py-2.5 font-mono font-bold text-slate-800">程式碼.gs / doGet</td>
+                <td class="px-4 py-2.5">Google Apps Script</td>
+                <td class="px-4 py-2.5">渲染前端行動網頁並部署為免額外主機的 Web App。</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-mono font-bold text-slate-800">程式碼.gs / saveRepairData</td>
+                <td class="px-4 py-2.5">GAS + Sheets + Drive</td>
+                <td class="px-4 py-2.5">處理圖片存檔、組裝欄位並寫入 Google 試算表資料庫。</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-mono font-bold text-slate-800">Index.html</td>
+                <td class="px-4 py-2.5">Tailwind CSS + JS</td>
+                <td class="px-4 py-2.5">行動端響應式表單、GPS 定位抓取與客製損壞類別選單。</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-mono font-bold text-slate-800">影像前處理</td>
+                <td class="px-4 py-2.5">HTML5 Canvas API</td>
+                <td class="px-4 py-2.5">於手機端壓縮照片後再上傳，減少流量與 GAS 逾時失敗率。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-slate-100 rounded-2xl border border-slate-200 p-5 space-y-3">
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-wrench text-amber-600"></i> GAS 部署與更新注意事項
+        </h2>
+        <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+          <li><strong>發布新版本才會生效：</strong>修改 <code>程式碼.gs</code> 或 <code>Index.html</code> 後，必須在「管理部署作業」選擇建立<strong>新版本</strong>，否則正式網址仍會執行舊程式。</li>
+          <li><strong>存取權限設定：</strong>部署為網頁應用程式時，須依展示需求設定執行身分與可存取對象，確保手機實測與審查者可正常開啟。</li>
+          <li><strong>資安去識別化：</strong>公開程式碼與截圖前，應移除真實 Email、私人試算表 ID 與敏感現場資訊。</li>
+          <li><strong>未來擴充方向：</strong>可搭配試算表座標欄位進一步串接 Looker Studio、Leaflet 地圖或自動派工通知。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 6《資料庫平台與 GAS 實戰》</p>
+      <p>純前端模擬展示｜公開免登入・去識別化</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 👇 若要啟用「開啟正式 GAS 系統」按鈕，只需在此填入 script.google.com 部署網址
+    // 例如：const LIVE_GAS_URL = "https://script.google.com/macros/s/XXXXXX/exec";
+    // =========================================================================
+    const LIVE_GAS_URL = "";
+
+    if (LIVE_GAS_URL && LIVE_GAS_URL.startsWith("https://")) {
+      const btn = document.getElementById("headerLiveGasBtn");
+      btn.href = LIVE_GAS_URL;
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+      btn.classList.remove("hidden");
+    }
+
+    let compressedImageInfo = null;
+
+    const mockRows = [
+      {
+        time: "2026-12-30 09:15",
+        type: "外牆裂縫",
+        severity: "中度",
+        location: "展示範例：教學樓南側 2F",
+        desc: "窗台右下角有細微裂縫（展示預設資料）",
+        lat: "22.650000",
+        lng: "120.320000",
+        photoLabel: "已壓縮 (142 KB)"
+      },
+      {
+        time: "2026-12-30 14:40",
+        type: "管線漏水/破損",
+        severity: "緊急",
+        location: "展示範例：地下室 B1 管溝旁",
+        desc: "接頭處有間歇性滴水（展示預設資料）",
+        lat: "22.650420",
+        lng: "120.320180",
+        photoLabel: "已壓縮 (118 KB)"
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function renderMockSheet() {
+      const tbody = document.getElementById("mockSheetBody");
+      tbody.innerHTML = mockRows.map((r) => {
+        const badgeCls = r.severity === "緊急"
+          ? "bg-rose-100 text-rose-700 border-rose-200"
+          : (r.severity === "中度"
+            ? "bg-amber-100 text-amber-800 border-amber-200"
+            : "bg-emerald-100 text-emerald-700 border-emerald-200");
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-slate-500">${escapeHtml(r.time)}</td>
+            <td class="px-3 py-2.5 font-bold whitespace-nowrap text-slate-800">${escapeHtml(r.type)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${badgeCls}">${escapeHtml(r.severity)}</span>
+            </td>
+            <td class="px-3 py-2.5">
+              <div class="font-bold text-slate-800">${escapeHtml(r.location)}</div>
+              <div class="text-slate-500 mt-0.5">${escapeHtml(r.desc)}</div>
+            </td>
+            <td class="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-slate-600">${escapeHtml(r.lat)}, ${escapeHtml(r.lng)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap text-[11px] text-emerald-700 font-bold">${escapeHtml(r.photoLabel)}</td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("rowCountLabel").innerText = `目前筆數：${mockRows.length} 筆`;
+    }
+
+    function fillDemoGPS() {
+      const jitterLat = (22.650000 + (Math.random() - 0.5) * 0.002).toFixed(6);
+      const jitterLng = (120.320000 + (Math.random() - 0.5) * 0.002).toFixed(6);
+      document.getElementById("gpsLat").value = jitterLat;
+      document.getElementById("gpsLng").value = jitterLng;
+      document.getElementById("gpsStatus").innerText = "已填入隨機展示模擬座標（非真實現場位置）。";
+    }
+
+    function getRealGPS() {
+      const statusEl = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) {
+        statusEl.innerText = "此瀏覽器不支援 GPS 定位，請改用「填入模擬座標」。";
+        return;
+      }
+      statusEl.innerText = "正在請求瀏覽器定位權限...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("gpsLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("gpsLng").value = pos.coords.longitude.toFixed(6);
+          statusEl.innerText = `實機定位成功（精度約 ±${Math.round(pos.coords.accuracy)} 公尺；不會上傳伺服器）。`;
+        },
+        () => {
+          statusEl.innerText = "無法取得定位授權（可能已拒絕或非 HTTPS），已維持模擬座標。";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function compressCanvasImage(img, originalBytes, sourceLabel) {
+      const maxDim = 800;
+      let width = img.width;
+      let height = img.height;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+      const base64Body = dataUrl.split(",")[1] || "";
+      const compressedBytes = Math.round((base64Body.length * 3) / 4);
+      const origKB = Math.max(1, Math.round(originalBytes / 1024));
+      const compKB = Math.max(1, Math.round(compressedBytes / 1024));
+      const savedPct = originalBytes > 0 ? Math.max(0, Math.round((1 - compressedBytes / originalBytes) * 100)) : 0;
+
+      compressedImageInfo = {
+        fileName: `${sourceLabel}.jpg`,
+        width,
+        height,
+        origKB,
+        compKB,
+        savedPct,
+        base64Length: base64Body.length
+      };
+
+      document.getElementById("compressPreview").src = dataUrl;
+      document.getElementById("compressStats").innerText = `${origKB} KB → ${compKB} KB（${width}×${height} px，省下約 ${savedPct}%）`;
+      document.getElementById("compressBox").classList.remove("hidden");
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => compressCanvasImage(img, file.size, file.name.replace(/\.[^.]+$/, ""));
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateSampleCanvasPhoto() {
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = 1200;
+      srcCanvas.height = 900;
+      const ctx = srcCanvas.getContext("2d");
+
+      // 模擬簡潔混凝土牆面與細微裂縫測試圖
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(0, 0, 1200, 900);
+      for (let i = 0; i < 60; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "rgba(100,116,139,0.08)" : "rgba(255,255,255,0.08)";
+        ctx.fillRect(Math.random() * 1200, Math.random() * 900, 80, 40);
+      }
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(420, 220);
+      ctx.lineTo(500, 360);
+      ctx.lineTo(485, 480);
+      ctx.lineTo(610, 620);
+      ctx.lineTo(690, 710);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 790, 1200, 110);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("DEMO TEST IMAGE - CANVAS COMPRESSION", 48, 855);
+
+      const rawDataUrl = srcCanvas.toDataURL("image/png");
+      const rawBytes = Math.round(((rawDataUrl.split(",")[1] || "").length * 3) / 4);
+      const img = new Image();
+      img.onload = () => compressCanvasImage(img, rawBytes, "demo_crack");
+      img.src = rawDataUrl;
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function handleSimulateSubmit(event) {
+      event.preventDefault();
+      const type = document.getElementById("damageType").value;
+      const severity = document.getElementById("severity").value;
+      const location = document.getElementById("locationNote").value.trim() || "未填寫位置";
+      const desc = document.getElementById("repairDesc").value.trim() || "無補充說明";
+      const lat = document.getElementById("gpsLat").value.trim() || "未取得";
+      const lng = document.getElementById("gpsLng").value.trim() || "未取得";
+      const time = formatNow();
+      const photoLabel = compressedImageInfo ? `已壓縮 (${compressedImageInfo.compKB} KB)` : "未附照片";
+
+      mockRows.unshift({ time, type, severity, location, desc, lat, lng, photoLabel });
+      renderMockSheet();
+
+      const payload = {
+        timestamp: time,
+        damageType: type,
+        severity: severity,
+        locationNote: location,
+        description: desc,
+        latitude: lat,
+        longitude: lng,
+        photo: compressedImageInfo
+          ? {
+              fileName: compressedImageInfo.fileName,
+              mimeType: "image/jpeg",
+              dimensions: `${compressedImageInfo.width}x${compressedImageInfo.height}`,
+              base64Chars: compressedImageInfo.base64Length
+            }
+          : null
+      };
+
+      document.getElementById("payloadPreview").innerText = JSON.stringify(payload, null, 2);
+
+      const toast = document.getElementById("submitToast");
+      toast.innerText = "已模擬寫入上方「試算表預覽區」（純前端展示，未上傳真實伺服器）！";
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function exportMockCSV() {
+      const headers = ["通報時間", "損壞類別", "緊急程度", "位置描述", "說明", "緯度", "經度", "照片狀態"];
+      const csvCell = (val) => `"${String(val).replace(/"/g, '""')}"`;
+      const lines = [
+        headers.map(csvCell).join(","),
+        ...mockRows.map((r) => [r.time, r.type, r.severity, r.location, r.desc, r.lat, r.lng, r.photoLabel].map(csvCell).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "unit6_mock_repairs.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    renderMockSheet();
+  </script>
+</body>
+</html>

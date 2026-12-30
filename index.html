@@ -262,15 +262,17 @@
         workName: "GIS 建築物維護通報系統",
         icon: "fa-location-dot",
         color: "bg-emerald-50 text-emerald-600 border-emerald-200",
-        summary: "整合 Tailwind CSS、手機 GPS 定位、Canvas 壓縮與 GAS + Google Sheets 打造全端報修系統。",
+        summary: "整合 Tailwind CSS、手機 GPS 定位、Canvas 照片壓縮與 GAS + Google Sheets 打造全端報修系統。",
         details: [
-          "支援手機即時抓取經緯度座標與現場拍照壓縮上傳至 Google Drive。",
-          "通報明細（外牆裂縫、管線漏水、結構剝落等）自動寫入試算表。"
+          "後端以 Google Apps Script（程式碼.gs：doGet 渲染頁面、saveRepairData 寫入資料庫）自動串接 Google Drive 與 Google Sheets。",
+          "前端支援手機即時抓取 GPS 經緯度、現場拍照 Canvas 壓縮上傳，以及「外牆裂縫」「管線漏水/破損」「結構剝落」等損壞類別通報。",
+          "免登入公開展示頁內建完整系統架構與互動模擬器（可實測 GPS、Canvas 壓縮與試算表寫入預覽）；正式 GAS 部署網址待補上即可一鍵直達。"
         ],
         images: ["images/unit6.jpg"],
         youtubeEmbed: "",
         links: [
-          { label: "開啟 GAS 通報系統", url: "#", primary: true }
+          { label: "開啟展示頁（含互動模擬）", url: "./unit6.html", primary: true },
+          { label: "開啟正式 GAS 通報系統", url: "#", primary: false }
         ]
       },
       {
@@ -398,7 +400,7 @@
         bodyHtml += `<div class="space-y-3">` + u.images.map((src) => `
           <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
             <img src="${src}" alt="${u.workName}" class="w-full h-auto object-contain max-h-[420px] mx-auto"
-              onerror="if(!this.dataset.triedJpeg && this.src.toLowerCase().endsWith('.jpg')){this.dataset.triedJpeg='1';this.src=this.src.replace(/\\.jpg$/i,'.jpeg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              onerror="if(!this.dataset.triedJpeg && this.src.toLowerCase().endsWith('.jpg')){this.dataset.triedJpeg='1';this.src=this.src.replace(/\.jpg$/i,'.jpeg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
             <div class="hidden flex-col items-center justify-center py-8 px-4 text-center text-slate-400 text-sm">
               <i class="fa-regular fa-image text-3xl mb-2"></i>
               <p class="font-bold text-slate-500">預留圖片位置：${src}</p>
