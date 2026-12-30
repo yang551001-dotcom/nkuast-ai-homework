@@ -3,41 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>【單元5】運動熱量消耗追蹤計算器 APP｜楊智淵</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <title>【單元5】Vibe Coding 與 AI 開發工具｜《土木工程監工日誌 App》</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    @import url('[https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap](https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap)');
     body { font-family: 'Noto Sans TC', sans-serif; }
-    .cat-active {
-      background-color: #0f172a;
-      color: #ffffff;
-      border-color: #f59e0b;
-    }
-    .act-active {
-      background-color: #1e293b;
-      color: #ffffff;
-      border-color: #f59e0b;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-    }
-    .act-active .act-icon {
-      background-color: rgba(245, 158, 11, 0.22);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .act-active .act-sub {
-      color: #cbd5e1;
-    }
     .tab-active {
       background-color: #f59e0b;
       color: #0f172a;
       border-color: #f59e0b;
     }
-    .int-active {
+    .pv-active {
       background-color: #f59e0b;
       color: #0f172a;
-      border-color: #d97706;
-      font-weight: 900;
+      border-color: #f59e0b;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -46,23 +26,50 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .panel-enter { animation: fadeSlide 0.2s ease-out; }
+    .print-only { display: none; }
+
+    /* 正式監工日誌 A4 列印樣式 */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 11px !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-expand {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .print-table-wrap table, .print-table-wrap th, .print-table-wrap td {
+        border: 1px solid #334155 !important;
+        color: #0f172a !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- 頁首 Header（與首頁、單元2風格一致） -->
-  <header class="bg-slate-900 text-white border-b-4 border-amber-500">
+  <!-- 頁首 Header（對齊首頁單元 5 卡片標題與風格） -->
+  <header class="no-print bg-slate-900 text-white border-b-4 border-amber-500">
     <div class="max-w-7xl mx-auto px-5 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">
-          <i class="fa-solid fa-fire-flame-curved"></i>
-          <span>單元 5｜Vibe Coding 與 AI 開發工具實作（MET 代謝當量換算 × 本機紀錄追蹤）</span>
+        <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>單元 5｜Vibe Coding 與 AI 開發工具（口語回報解析 × 正式施工／監工日誌）</span>
         </div>
         <h1 class="text-2xl md:text-3xl font-black tracking-tight">
-          運動熱量消耗追蹤計算器 <span class="text-amber-400 font-bold text-lg md:text-xl ml-1">APP</span>
+          《土木工程監工日誌 <span class="text-amber-400">App</span>》
         </h1>
         <p class="text-slate-300 text-xs md:text-sm max-w-2xl">
-          依國際運動代謝當量（MET）公式即時估算各項有氧、水域、重訓與球類運動的熱量消耗，支援每日目標進度、7 日趨勢圖表、CSV 匯出與 BMR／TDEE 基礎代謝試算（純前端免登入、紀錄僅存於瀏覽器本機）。
+          專為公共工程與土木工地現場設計的監工日誌工具（去識別化公開展示版）。貼上零碎 LINE 回報即可一鍵解析填表，缺漏資料自動標示【待補】不捏造數據，並支援 A4 正式表單列印、LINE 彙報複製、AI 潤飾提示詞與 CSV 匯出。
         </p>
       </div>
       <div class="flex flex-wrap gap-2 shrink-0">
@@ -74,498 +81,590 @@
   </header>
 
   <!-- 功能頁籤列 -->
-  <div class="bg-white border-b border-slate-200">
+  <div class="no-print bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap gap-2">
-        <button type="button" id="tabBtnTracker" onclick="switchTab('tracker')"
+        <button type="button" id="tabBtnEditor" onclick="switchTab('editor')"
           class="tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
-          <i class="fa-solid fa-person-running"></i> 運動熱量計算與紀錄
+          <i class="fa-solid fa-file-pen"></i> 撰寫監工日誌
         </button>
-        <button type="button" id="tabBtnTdee" onclick="switchTab('tdee')"
+        <button type="button" id="tabBtnHistory" onclick="switchTab('history')"
           class="inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition">
-          <i class="fa-solid fa-calculator"></i> BMR／TDEE 基礎代謝試算
+          <i class="fa-solid fa-clock-rotate-left"></i> 歷史日誌與進度總覽
+          <span id="historyCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-black">0</span>
         </button>
       </div>
-      <button type="button" onclick="loadSampleData()"
-        class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl transition">
-        <i class="fa-solid fa-wand-magic-sparkles"></i> 載入 7 日示範紀錄（方便預覽圖表）
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="loadSampleLogs()"
+          class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 載入 5 日示範紀錄
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- 主體內容 -->
-  <main class="max-w-7xl mx-auto px-5 py-7 flex-grow w-full space-y-6">
+  <main class="max-w-7xl mx-auto px-5 py-7 flex-grow w-full space-y-6 print-expand">
 
-    <!-- ==================== 頁籤 1：運動熱量計算與紀錄 ==================== -->
-    <div id="panelTracker" class="space-y-6 panel-enter">
+    <!-- ==================== 頁籤 1：撰寫監工日誌 ==================== -->
+    <div id="panelEditor" class="space-y-6 panel-enter">
 
-      <!-- 頂部統計指標列 -->
+      <!-- 步驟 0：智慧解析現場口語回報（Vibe Coding 亮點功能） -->
+      <section class="no-print bg-white rounded-2xl border border-amber-300/80 p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">0</span>
+              現場零碎回報智慧解析（可選用，貼上 LINE 訊息秒轉表格）
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">輸入日期、天氣、工區、出工／機具人數與異常事項，系統自動萃取填入下方欄位；未提及的數值保留空白並標記【待補】。</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" onclick="applyDemoScenario(0)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">範例1：管線會勘</button>
+            <button type="button" onclick="applyDemoScenario(1)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">範例2：底版查驗</button>
+            <button type="button" onclick="applyDemoScenario(2)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">範例3：豪雨停工</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <textarea id="quickNoteInput" rows="3"
+            placeholder="例：12/30 上午晴下午陰 A標段北側工區 出工10人（鋼筋6、測量2、交維2） 挖土機2台 吊車1台。北側開挖發現未標示管線暫停，已通報權責單位會勘；南側底版鋼筋綁紮完成，保護層查驗合格。明日續追蹤管線會勘結論。"
+            class="lg:col-span-9 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 resize-y"></textarea>
+          <div class="lg:col-span-3 flex flex-col gap-2">
+            <button type="button" onclick="parseQuickNote()"
+              class="flex-1 inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-black px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
+              <i class="fa-solid fa-bolt"></i> 解析並填入表單
+            </button>
+            <button type="button" onclick="resetBlankForm()"
+              class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-xs transition">
+              <i class="fa-regular fa-file"></i> 清空建立空白日誌
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 主編輯區：左表單 / 右正式表單與彙報即時預覽 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左欄：結構化表單輸入區（列印時隱藏） -->
+        <div class="no-print lg:col-span-7 space-y-5">
+
+          <!-- 1. 基本資料與工期進度 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">1</span>
+                基本資料與工期進度
+              </h2>
+              <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">公開場合請勿填入機密合約金額</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="logDate" class="block text-xs font-bold text-slate-700 mb-1">填報日期</label>
+                <input id="logDate" type="date" oninput="onMetaChange()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="docNo" class="block text-xs font-bold text-slate-700 mb-1">表單編號</label>
+                <input id="docNo" type="text" placeholder="SL-20261230-01" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="workStatus" class="block text-xs font-bold text-slate-700 mb-1">當日施工狀態</label>
+                <select id="workStatus" onchange="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="正常施作">正常施作</option>
+                  <option value="局部暫停">局部暫停</option>
+                  <option value="全日停工">全日停工</option>
+                  <option value="夜間施工">夜間施工</option>
+                  <option value="復工整備">復工整備</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="projectName" class="block text-xs font-bold text-slate-700 mb-1">工程／標段名稱</label>
+                <input id="projectName" type="text" placeholder="例：示範標段｜地下車站土建統包工程" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="zoneName" class="block text-xs font-bold text-slate-700 mb-1">工區／施工位置</label>
+                <input id="zoneName" type="text" placeholder="例：A 區段（北側／南側）" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="weatherAm" class="block text-xs font-bold text-slate-700 mb-1">上午天候</label>
+                <select id="weatherAm" onchange="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="晴">晴</option>
+                  <option value="多雲">多雲</option>
+                  <option value="陰">陰</option>
+                  <option value="陣雨">陣雨</option>
+                  <option value="豪雨">豪雨</option>
+                  <option value="強風／停工">強風／停工</option>
+                  <option value="">未填（標記待補）</option>
+                </select>
+              </div>
+              <div>
+                <label for="weatherPm" class="block text-xs font-bold text-slate-700 mb-1">下午天候</label>
+                <select id="weatherPm" onchange="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="晴">晴</option>
+                  <option value="多雲">多雲</option>
+                  <option value="陰">陰</option>
+                  <option value="陣雨">陣雨</option>
+                  <option value="豪雨">豪雨</option>
+                  <option value="強風／停工">強風／停工</option>
+                  <option value="">未填（標記待補）</option>
+                </select>
+              </div>
+              <div>
+                <label for="tempRange" class="block text-xs font-bold text-slate-700 mb-1">氣溫參考（選填）</label>
+                <input id="tempRange" type="text" placeholder="例：18～24°C" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div>
+                <label for="contractDays" class="block text-[11px] font-bold text-slate-600 mb-1">核定工期（天）</label>
+                <input id="contractDays" type="number" min="0" placeholder="待補" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="elapsedDays" class="block text-[11px] font-bold text-slate-600 mb-1">累計天數（天）</label>
+                <input id="elapsedDays" type="number" min="0" placeholder="待補" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="plannedPct" class="block text-[11px] font-bold text-slate-600 mb-1">預定進度（%）</label>
+                <input id="plannedPct" type="number" min="0" max="100" step="0.01" placeholder="待補" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="actualPct" class="block text-[11px] font-bold text-slate-600 mb-1">實際進度（%）</label>
+                <input id="actualPct" type="number" min="0" max="100" step="0.01" placeholder="待補" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. 主要施工項目與完成數量 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">2</span>
+                主要施工項目與檢驗狀態
+              </h2>
+              <button type="button" onclick="addWorkRow()"
+                class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1.5 rounded-lg transition">
+                <i class="fa-solid fa-plus"></i> 新增工項
+              </button>
+            </div>
+            <div id="workRowsContainer" class="space-y-2.5">
+              <!-- JS 渲染工項列 -->
+            </div>
+          </section>
+
+          <!-- 3. 出工與施工機具 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">3</span>
+                出工人員與施工機具統計
+              </h2>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">出工：<span id="laborSumBadge">0</span> 人</span>
+                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">機具：<span id="equipSumBadge">0</span> 台</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 出工清單 -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-helmet-safety text-amber-500 mr-1"></i> 當日出工工種</span>
+                  <button type="button" onclick="addLaborRow()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">+ 新增工種</button>
+                </div>
+                <div id="laborRowsContainer" class="space-y-2"></div>
+              </div>
+
+              <!-- 機具清單 -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-truck-pickup text-emerald-600 mr-1"></i> 當日施工機具</span>
+                  <button type="button" onclick="addEquipRow()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">+ 新增機具</button>
+                </div>
+                <div id="equipRowsContainer" class="space-y-2"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. 安衛、品管、異常協調與簽核 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">4</span>
+                安衛環管制、品管抽驗與異常／協調事項
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="safetyNote" class="block text-xs font-bold text-slate-700 mb-1">職業安全衛生／環保管制</label>
+                <textarea id="safetyNote" rows="2" oninput="renderPreview()" placeholder="例：勤前危害告知、PPE 佩戴檢查、出入口洗車台與防溢座巡查"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              </div>
+              <div>
+                <label for="qualityNote" class="block text-xs font-bold text-slate-700 mb-1">品質自主檢查／材料抽驗</label>
+                <textarea id="qualityNote" rows="2" oninput="renderPreview()" placeholder="例：底版鋼筋綁紮與保護層厚度抽查、混凝土坍度／試體製作"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="issueNote" class="text-xs font-bold text-slate-700">異常阻礙、停工原因與跨單位界面協調</label>
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full cursor-pointer">
+                  <input id="eotFlag" type="checkbox" onchange="renderPreview()" class="accent-rose-600" />
+                  納入工期展延（EOT）佐證追蹤
+                </label>
+              </div>
+              <textarea id="issueNote" rows="2" oninput="renderPreview()" placeholder="若無異常可留空（未填寫將顯示「無異常或待確認」）"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+            </div>
+
+            <div>
+              <label for="tomorrowNote" class="block text-xs font-bold text-slate-700 mb-1">隔日施工預定／待追蹤事項</label>
+              <textarea id="tomorrowNote" rows="2" oninput="renderPreview()" placeholder="例：追蹤管線會勘結論、接續南側模板組立作業"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div>
+                <label for="reporterRole" class="block text-[11px] font-bold text-slate-600 mb-1">填報／現場人員</label>
+                <input id="reporterRole" type="text" placeholder="工務專員（待簽）" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="supervisorRole" class="block text-[11px] font-bold text-slate-600 mb-1">監造單位人員</label>
+                <input id="supervisorRole" type="text" placeholder="監造工程師（待簽）" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div>
+                <label for="chiefRole" class="block text-[11px] font-bold text-slate-600 mb-1">工地主任／主管核章</label>
+                <input id="chiefRole" type="text" placeholder="工地主任（待核）" oninput="renderPreview()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右欄：即時預覽與輸出控制面板 -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-5 space-y-4 print-expand">
+          <div class="bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 p-4 shadow-md space-y-3 print-expand">
+
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+              <h2 class="text-sm font-black text-white flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">5</span>
+                即時預覽與匯出
+              </h2>
+              <div class="flex gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+                <button type="button" id="pvBtnForm" onclick="setPreviewMode('form')"
+                  class="pv-active text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent transition">正式表單</button>
+                <button type="button" id="pvBtnText" onclick="setPreviewMode('text')"
+                  class="text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent text-slate-300 hover:text-white transition">彙報文字</button>
+              </div>
+            </div>
+
+            <!-- 一句話進度摘要 -->
+            <div class="no-print bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+              <span class="text-amber-400 font-black mr-1">主管一句話：</span>
+              <span id="oneLineSummary" class="text-slate-100">載入中…</span>
+            </div>
+
+            <!-- 預覽容器 A：正式監工日誌表單（列印 PDF 時主要輸出這塊！） -->
+            <div id="previewFormBox" class="print-table-wrap print-expand bg-white text-slate-900 rounded-xl p-3.5 text-xs max-h-[470px] overflow-y-auto shadow-inner">
+              <!-- JS 渲染標準監工日誌表格 -->
+            </div>
+
+            <!-- 預覽容器 B：LINE / Email 文字彙報 -->
+            <pre id="previewTextBox" class="no-print hidden bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-xs text-slate-200 whitespace-pre-wrap leading-relaxed max-h-[470px] overflow-y-auto font-mono"></pre>
+
+            <!-- 操作按鈕群 -->
+            <div class="no-print space-y-2 pt-1">
+              <button type="button" onclick="saveCurrentLog()"
+                class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black px-4 py-2.5 rounded-xl text-sm transition shadow">
+                <i class="fa-solid fa-floppy-disk"></i> 儲存本日誌至本機紀錄
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="copyTextReport()"
+                  class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                  <i class="fa-regular fa-copy text-amber-400"></i> 複製文字彙報
+                </button>
+                <button type="button" onclick="printForm()"
+                  class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                  <i class="fa-solid fa-print text-sky-400"></i> 列印／另存 PDF
+                </button>
+                <button type="button" onclick="copyAiPolishPrompt()"
+                  class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                  <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> 複製 AI 潤飾指令
+                </button>
+                <button type="button" onclick="exportCurrentCsv()"
+                  class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
+                  <i class="fa-solid fa-file-csv text-emerald-400"></i> 匯出單日 CSV
+                </button>
+              </div>
+            </div>
+
+            <p class="no-print text-[11px] text-slate-400 leading-relaxed flex items-start gap-1.5">
+              <i class="fa-solid fa-shield-halved text-emerald-400 mt-0.5 shrink-0"></i>
+              <span>純前端靜態網頁（無後端伺服器），所有日誌僅儲存於您的瀏覽器本機（localStorage），免登入且不外傳。公開展示請維持去識別化內容。</span>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ==================== 頁籤 2：歷史日誌與進度總覽 ==================== -->
+    <div id="panelHistory" class="no-print hidden space-y-6 panel-enter">
+
+      <!-- KPI 摘要卡片 -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>今日消耗熱量</span>
-            <i class="fa-solid fa-fire text-amber-500 text-sm"></i>
+            <span>已儲存日誌筆數</span>
+            <i class="fa-solid fa-folder-open text-amber-500"></i>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
-            <span id="statTodayKcal" class="text-3xl font-black text-slate-900">0</span>
-            <span class="text-xs font-bold text-slate-500">kcal</span>
+            <span id="kpiLogCount" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">份</span>
           </div>
-          <div class="mt-2.5">
-            <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
-              <span>目標達成率</span>
-              <span id="statGoalText">0%（目標 500 kcal）</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div id="statGoalBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
+          <p id="kpiDateSpan" class="mt-1.5 text-xs text-slate-400">尚未儲存任何日誌</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>今日運動時間</span>
-            <i class="fa-regular fa-clock text-indigo-500 text-sm"></i>
+            <span>累計記錄出工</span>
+            <i class="fa-solid fa-users text-indigo-500"></i>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
-            <span id="statTodayMins" class="text-3xl font-black text-slate-900">0</span>
-            <span class="text-xs font-bold text-slate-500">分鐘</span>
+            <span id="kpiLaborTotal" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">人次</span>
           </div>
-          <p id="statTodaySessions" class="mt-2 text-xs text-slate-500">今日尚未新增運動紀錄</p>
+          <p id="kpiLaborAvg" class="mt-1.5 text-xs text-slate-400">日均 0 人</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>近 7 日累計消耗</span>
-            <i class="fa-solid fa-chart-column text-emerald-500 text-sm"></i>
+            <span>最新進度差異</span>
+            <i class="fa-solid fa-chart-line text-emerald-500"></i>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
-            <span id="statWeekKcal" class="text-3xl font-black text-slate-900">0</span>
-            <span class="text-xs font-bold text-slate-500">kcal</span>
+            <span id="kpiProgressDiff" class="text-3xl font-black text-slate-900">--</span>
+            <span class="text-xs font-bold text-slate-500">%</span>
           </div>
-          <p id="statWeekAvg" class="mt-2 text-xs text-slate-500">日均消耗 0 kcal</p>
+          <p id="kpiProgressDetail" class="mt-1.5 text-xs text-slate-400">尚無含進度數據之紀錄</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>相當於燃燒體脂（估）</span>
-            <i class="fa-solid fa-weight-scale text-rose-500 text-sm"></i>
+            <span>EOT／異常追蹤件數</span>
+            <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
-            <span id="statFatGrams" class="text-3xl font-black text-slate-900">0</span>
-            <span class="text-xs font-bold text-slate-500">公克（近 7 日）</span>
+            <span id="kpiEotCount" class="text-3xl font-black text-slate-900">0</span>
+            <span class="text-xs font-bold text-slate-500">件</span>
           </div>
-          <p class="mt-2 text-[11px] text-slate-400">以每公斤體脂約 7,700 kcal 換算</p>
+          <p class="mt-1.5 text-xs text-slate-400">已標記納入工期檢討備註</p>
         </div>
       </section>
 
-      <!-- 核心計算器：左選項目／條件，右即時結果與加入紀錄 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- 左欄：設定與運動項目 -->
-        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">1</span>
-              個人參數與運動項目
-            </h2>
-            <span class="text-[11px] text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">預設為通用示範數值，可自行修改</span>
-          </div>
-
-          <!-- 體重與每日目標 -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <div>
-              <label for="weightInput" class="block text-xs font-bold text-slate-700 mb-1">
-                體重（kg）
-              </label>
-              <input id="weightInput" type="number" min="30" max="250" step="0.5" value="70"
-                oninput="onProfileChange()"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-            <div>
-              <label for="goalInput" class="block text-xs font-bold text-slate-700 mb-1">
-                每日運動消耗目標（kcal）
-              </label>
-              <input id="goalInput" type="number" min="100" max="3000" step="50" value="500"
-                oninput="onProfileChange()"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-          </div>
-
-          <!-- 類別篩選標籤 -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-700">選擇運動類型</span>
-              <span class="text-[11px] text-slate-400">點選後再調整下方時間與強度</span>
-            </div>
-            <div id="categoryTabs" class="flex flex-wrap gap-1.5">
-              <!-- JS 渲染分類按鈕 -->
-            </div>
-          </div>
-
-          <!-- 運動卡片格 -->
-          <div id="activityGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <!-- JS 渲染運動卡片 -->
-          </div>
-
-          <!-- 自訂運動輸入列（選中「自訂項目」時展開） -->
-          <div id="customActivityBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="customNameInput" class="block text-xs font-bold text-amber-900 mb-1">自訂運動名稱</label>
-              <input id="customNameInput" type="text" placeholder="例：攀岩、衝浪、划船機"
-                oninput="renderEstimate()"
-                class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-            <div>
-              <label for="customMetInput" class="block text-xs font-bold text-amber-900 mb-1">MET 代謝當量（1.5～15）</label>
-              <input id="customMetInput" type="number" min="1.5" max="15" step="0.1" value="6.0"
-                oninput="renderEstimate()"
-                class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-          </div>
-
-          <!-- 時間、強度、日期、備註 -->
-          <div class="border-t border-slate-100 pt-4 space-y-4">
-            <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">2</span>
-              設定時間與強度
-            </h3>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label for="durationInput" class="text-xs font-bold text-slate-700">運動時間（分鐘）</label>
-                  <span id="durationBadge" class="text-xs font-black text-amber-600">45 分鐘</span>
-                </div>
-                <input id="durationRange" type="range" min="5" max="180" step="5" value="45"
-                  oninput="syncDuration('range')"
-                  class="w-full accent-amber-500 cursor-pointer" />
-                <div class="mt-2 flex flex-wrap gap-1.5">
-                  <input id="durationInput" type="number" min="1" max="600" value="45"
-                    oninput="syncDuration('input')"
-                    class="w-20 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-                  <button type="button" onclick="setDuration(15)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">15分</button>
-                  <button type="button" onclick="setDuration(30)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">30分</button>
-                  <button type="button" onclick="setDuration(45)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">45分</button>
-                  <button type="button" onclick="setDuration(60)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">60分</button>
-                  <button type="button" onclick="setDuration(90)" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition">90分</button>
-                </div>
-              </div>
-
-              <div>
-                <span class="block text-xs font-bold text-slate-700 mb-1.5">體感強度倍率</span>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" id="intLow" onclick="setIntensity(0.85, '輕鬆')"
-                    class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition">
-                    輕鬆<br /><span class="text-[10px] opacity-75">×0.85</span>
-                  </button>
-                  <button type="button" id="intMid" onclick="setIntensity(1.0, '標準')"
-                    class="int-active rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-bold transition">
-                    標準<br /><span class="text-[10px] opacity-75">×1.00</span>
-                  </button>
-                  <button type="button" id="intHigh" onclick="setIntensity(1.2, '高強度')"
-                    class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition">
-                    高強度<br /><span class="text-[10px] opacity-75">×1.20</span>
-                  </button>
-                </div>
-                <p class="mt-1.5 text-[11px] text-slate-400">輕鬆＝可順暢聊天；標準＝微喘流汗；高強度＝明顯喘氣</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="dateInput" class="block text-xs font-bold text-slate-700 mb-1">運動日期</label>
-                <input id="dateInput" type="date"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-              </div>
-              <div>
-                <label for="noteInput" class="block text-xs font-bold text-slate-700 mb-1">地點／備註（選填）</label>
-                <input id="noteInput" type="text" maxlength="60" placeholder="例：公園慢跑 5K、泳池 1,000m"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 右欄：即時換算結果面板 -->
-        <section class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 p-5 shadow-md space-y-5 lg:sticky lg:top-5">
-          <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-            <h2 class="text-base font-black text-white flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-black">3</span>
-              即時估算結果
-            </h2>
-            <span id="estMetTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-              MET 7.0
-            </span>
-          </div>
-
-          <div class="text-center py-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-            <div id="estActName" class="text-xs font-bold text-amber-400">慢跑（中速）｜標準 45 分鐘</div>
-            <div class="flex items-baseline justify-center gap-2">
-              <span id="estKcalBig" class="text-5xl font-black tracking-tight text-white">0</span>
-              <span class="text-base font-bold text-slate-400">kcal</span>
-            </div>
-            <div id="estRate" class="text-xs text-slate-400">約 0 kcal／分鐘</div>
-          </div>
-
-          <!-- 計算公式展開 -->
-          <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 space-y-1">
-            <div class="font-bold text-slate-100 flex items-center gap-1.5">
-              <i class="fa-solid fa-square-root-variable text-amber-400"></i> 換算公式（MET 代謝當量法）
-            </div>
-            <div id="estFormula" class="font-mono text-[11px] text-amber-300 break-all">
-              熱量 = MET × 體重(kg) × (時間/60)
-            </div>
-          </div>
-
-          <!-- 食物等價換算 -->
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-300">約等同於以下常見飲食熱量（參考值）</div>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
-                <div class="text-lg">🍚</div>
-                <div id="eqRice" class="text-sm font-black text-white mt-0.5">0 碗</div>
-                <div class="text-[10px] text-slate-400">白飯 (280kcal)</div>
-              </div>
-              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
-                <div class="text-lg">🧋</div>
-                <div id="eqBoba" class="text-sm font-black text-white mt-0.5">0 杯</div>
-                <div class="text-[10px] text-slate-400">珍奶 (600kcal)</div>
-              </div>
-              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-2.5">
-                <div class="text-lg">🍗</div>
-                <div id="eqChicken" class="text-sm font-black text-white mt-0.5">0 份</div>
-                <div class="text-[10px] text-slate-400">炸雞排 (650kcal)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 操作按鈕 -->
-          <div class="space-y-2.5 pt-1">
-            <button type="button" onclick="addRecord()"
-              class="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black px-4 py-3 rounded-xl text-sm transition shadow">
-              <i class="fa-solid fa-plus"></i> 加入我的運動紀錄
-            </button>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="copyTodaySummary()"
-                class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
-                <i class="fa-regular fa-copy text-amber-400"></i> 複製今日摘要
-              </button>
-              <button type="button" onclick="exportCsv()"
-                class="inline-flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold px-3 py-2 rounded-xl text-xs transition">
-                <i class="fa-solid fa-file-csv text-emerald-400"></i> 匯出 CSV
-              </button>
-            </div>
-          </div>
-
-          <p class="text-[11px] text-slate-400 leading-relaxed flex items-start gap-1.5">
-            <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5 shrink-0"></i>
-            <span>所有個人數值與運動紀錄皆僅儲存於您的瀏覽器本機（localStorage），不會上傳任何伺服器。估算結果僅供日常運動管理參考，實際消耗會受心率、年齡與環境影響。</span>
-          </p>
-        </section>
-      </div>
-
-      <!-- 近 7 日消耗趨勢圖表（純 SVG / HTML，免外部圖表庫） -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <!-- 近期出工量圖表 -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-chart-simple text-amber-500"></i> 近 7 日熱量消耗趨勢
+              <i class="fa-solid fa-chart-column text-amber-500"></i> 近期每日出工趨勢
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">虛線代表每日運動消耗目標，達標日會以翡翠綠標示</p>
+            <p class="text-xs text-slate-500">藍色為正常施作、紅色為含異常／EOT 標記之日期</p>
           </div>
           <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> 達標</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> 進行中</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span> 正常施作</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> 局部暫停／EOT</span>
           </div>
         </div>
-        <div id="weeklyChart" class="w-full overflow-x-auto pb-1">
-          <!-- JS 繪製 7 日直條圖 -->
-        </div>
+        <div id="laborChartBox" class="w-full overflow-x-auto pb-1"></div>
       </section>
 
-      <!-- 運動紀錄清單 -->
+      <!-- 篩選與歷史清單 -->
       <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> 運動紀錄明細
+            <i class="fa-solid fa-table-list text-indigo-500"></i> 監工日誌歷史清單
           </h2>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="logFilterSelect" onchange="renderRecords()"
+            <input id="searchKeyword" type="text" placeholder="搜尋工區、工項或異常…" oninput="renderHistory()"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <select id="filterStatus" onchange="renderHistory()"
               class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-              <option value="all">顯示全部紀錄</option>
-              <option value="today">僅看今天</option>
-              <option value="week">近 7 天</option>
+              <option value="all">全部狀態</option>
+              <option value="eot">僅看 EOT 標記</option>
+              <option value="正常施作">正常施作</option>
+              <option value="局部暫停">局部暫停</option>
+              <option value="全日停工">全日停工</option>
             </select>
-            <button type="button" id="clearRecordsBtn" onclick="clearAllRecords()"
+            <button type="button" onclick="exportAllCsv()"
+              class="inline-flex items-center gap-1 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition">
+              <i class="fa-solid fa-file-csv"></i> 匯出全部
+            </button>
+            <button type="button" id="clearAllBtn" onclick="clearAllLogs()"
               class="hidden text-xs font-bold text-rose-500 hover:text-rose-700 border border-rose-200 bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
-              <i class="fa-regular fa-trash-can"></i> 清空全部
+              清空全部
             </button>
           </div>
         </div>
-        <div id="recordsContainer">
-          <!-- JS 渲染清單 -->
-        </div>
+        <div id="historyTableBox"></div>
       </section>
-    </div>
-
-    <!-- ==================== 頁籤 2：BMR / TDEE 基礎代謝試算 ==================== -->
-    <div id="panelTdee" class="hidden space-y-6 panel-enter">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-black text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-sliders text-amber-500"></i> 輸入身體基本數據（Mifflin-St Jeor 公式）
-            </h2>
-            <p class="text-xs text-slate-500 mt-1">僅在瀏覽器即時運算，不會保存或回傳任何個資</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="sexMaleBtn" onclick="setTdeeSex('male')"
-              class="int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition">
-              <i class="fa-solid fa-mars mr-1"></i> 男性
-            </button>
-            <button type="button" id="sexFemaleBtn" onclick="setTdeeSex('female')"
-              class="rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition">
-              <i class="fa-solid fa-venus mr-1"></i> 女性
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label for="tdeeAge" class="block text-xs font-bold text-slate-700 mb-1">年齡（歲）</label>
-              <input id="tdeeAge" type="number" min="15" max="100" value="30" oninput="calcTdee()"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-            <div>
-              <label for="tdeeHeight" class="block text-xs font-bold text-slate-700 mb-1">身高（cm）</label>
-              <input id="tdeeHeight" type="number" min="120" max="230" value="170" oninput="calcTdee()"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-            <div>
-              <label for="tdeeWeight" class="block text-xs font-bold text-slate-700 mb-1">體重（kg）</label>
-              <input id="tdeeWeight" type="number" min="30" max="250" step="0.5" value="70" oninput="calcTdee()"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
-            </div>
-          </div>
-
-          <div>
-            <label for="tdeeActivity" class="block text-xs font-bold text-slate-700 mb-1.5">每週日常活動量</label>
-            <select id="tdeeActivity" onchange="calcTdee()"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
-              <option value="1.2">久坐（幾乎不運動，係數 1.2）</option>
-              <option value="1.375" selected>輕量活動（每週運動 1～3 天，係數 1.375）</option>
-              <option value="1.55">中度活動（每週運動 3～5 天，係數 1.55）</option>
-              <option value="1.725">高度活動（每週運動 6～7 天，係數 1.725）</option>
-              <option value="1.9">極高活動（體力勞動或每日雙練，係數 1.9）</option>
-            </select>
-          </div>
-        </section>
-
-        <section class="lg:col-span-6 bg-slate-900 text-white rounded-2xl border border-slate-700 p-5 shadow-md space-y-4">
-          <h2 class="text-base font-black border-b border-slate-700 pb-3 flex items-center gap-2">
-            <i class="fa-solid fa-heart-pulse text-amber-400"></i> 每日熱量參考值
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-center">
-              <div class="text-xs text-slate-400 font-bold">基礎代謝率（BMR）</div>
-              <div id="tdeeBmrVal" class="text-3xl font-black text-indigo-300 mt-1">0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">kcal／天（靜止維持生命）</div>
-            </div>
-            <div class="rounded-xl bg-slate-950 border border-amber-500/40 p-4 text-center">
-              <div class="text-xs text-amber-300 font-bold">每日總消耗（TDEE）</div>
-              <div id="tdeeTotalVal" class="text-3xl font-black text-amber-400 mt-1">0</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">kcal／天（維持目前體重）</div>
-            </div>
-          </div>
-
-          <div class="space-y-2 text-xs">
-            <div class="font-bold text-slate-200">健康目標熱量攝取建議（搭配本頁運動紀錄追蹤）</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3">
-                <div class="font-bold text-emerald-300">溫和減脂（-300）</div>
-                <div id="tdeeCutMild" class="text-lg font-black text-white mt-0.5">0 kcal</div>
-                <div class="text-[10px] text-slate-300 mt-0.5">約每週減 0.25～0.3 kg</div>
-              </div>
-              <div class="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3">
-                <div class="font-bold text-amber-300">穩定減脂（-500）</div>
-                <div id="tdeeCutStd" class="text-lg font-black text-white mt-0.5">0 kcal</div>
-                <div class="text-[10px] text-slate-300 mt-0.5">約每週減 0.4～0.5 kg</div>
-              </div>
-              <div class="rounded-xl bg-sky-500/15 border border-sky-400/30 p-3">
-                <div class="font-bold text-sky-300">維持／增肌（+250）</div>
-                <div id="tdeeBulk" class="text-lg font-black text-white mt-0.5">0 kcal</div>
-                <div class="text-[10px] text-slate-300 mt-0.5">搭配阻力訓練使用</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="text-[11px] text-slate-400 leading-relaxed bg-slate-800/60 border border-slate-700 rounded-xl p-3">
-            BMI 參考：<span id="tdeeBmiText" class="font-bold text-white">--</span>。一般建議每日熱量攝取不宜長期低於自身 BMR；若有任何慢性疾病或減重醫療需求，請諮詢醫師或營養師。
-          </div>
-        </section>
-      </div>
     </div>
 
   </main>
 
   <!-- 頁尾 Footer -->
-  <footer class="bg-white border-t border-slate-200 py-5 mt-6">
+  <footer class="no-print bg-white border-t border-slate-200 py-5 mt-6">
     <div class="max-w-7xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 5 熱量消耗 APP</p>
-      <p>純前端 RWD 網頁｜公開免登入・本機紀錄不外傳</p>
+      <p>© 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 5《土木工程監工日誌 App》</p>
+      <p>純前端 RWD 網頁｜公開免登入・去識別化展示・資料僅存於瀏覽器本機</p>
     </div>
   </footer>
 
   <!-- Toast 通知 -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/60 flex items-center gap-2">
+  <div id="toast" class="no-print fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl border border-amber-400/60 flex items-center gap-2">
     <i class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toastMsg">已完成</span>
   </div>
 
   <script>
-    const CATEGORIES = [
-      { id: "all", label: "全部項目" },
-      { id: "cardio", label: "有氧耐力" },
-      { id: "water", label: "水域運動" },
-      { id: "strength", label: "肌力拳擊" },
-      { id: "outdoor", label: "球類戶外" },
-      { id: "daily", label: "日常伸展" }
+    const STORAGE_KEY = "unit5_civil_site_logs_v1";
+
+    const DEMO_SCENARIOS = [
+      {
+        rawNote: "12/30 上午晴下午陰 A標段示範工區（北側／南側） 出工10人（鋼筋6、測量2、交維2） 挖土機2台 吊車1台。北側開挖遭遇未標示地下管線暫停施作，已通報權責單位辦理會勘；南側底版鋼筋綁紮完成，保護層厚度查驗合格。",
+        dateOffset: 0,
+        projectName: "示範標段｜地下車站土建統包工程（去識別化公開版）",
+        zoneName: "A 區段（北側／南側開挖區）",
+        weatherAm: "晴",
+        weatherPm: "多雲",
+        tempRange: "19～25°C",
+        workStatus: "局部暫停",
+        contractDays: "1095",
+        elapsedDays: "412",
+        plannedPct: "36.50",
+        actualPct: "35.80",
+        workItems: [
+          { part: "北側開挖區", desc: "土方開挖遭遇未標示地下管線，已立即暫停並通報權責單位", qty: "", unit: "m³", status: "改善中" },
+          { part: "南側底版區", desc: "底版鋼筋綁紮與保護層墊塊設置（完成階段查驗）", qty: "1", unit: "處", status: "合格" }
+        ],
+        labors: [
+          { type: "鋼筋工", count: 6 },
+          { type: "測量員", count: 2 },
+          { type: "交維／安全人員", count: 2 }
+        ],
+        equips: [
+          { type: "履帶式挖土機", count: 2, note: "北側待命中" },
+          { type: "移動式起重機", count: 1, note: "南側吊料" }
+        ],
+        safetyNote: "完成勤前危害告知、深開挖護欄與警示燈巡查，並要求北側暫停區設置明顯隔離警示帶。",
+        qualityNote: "南側底版鋼筋搭接長度與保護層厚度抽驗合格（照片待歸檔）。",
+        issueNote: "北側開挖區發現圖面未標示之地下管線，已通報管線權責單位安排現場會勘；暫停區域影響時程待會勘後評估。",
+        eotFlag: true,
+        tomorrowNote: "1. 追蹤管線權責單位會勘結論與遷改時程。\n2. 南側續辦模板組立作業。",
+        reporterRole: "工務專員（待簽核）",
+        supervisorRole: "監造工程師（待簽核）",
+        chiefRole: "工地主任（待核章）"
+      },
+      {
+        rawNote: "12/29 晴 A標段B1層底版 出工16人（混凝土8、鋼筋4、模板2、測量2） 泵浦車1台 預拌車5台。B1層底版混凝土澆置作業完成約180 m³，坍度與試體製作抽驗合格。",
+        dateOffset: -1,
+        projectName: "示範標段｜地下車站土建統包工程（去識別化公開版）",
+        zoneName: "B 區段（B1 層底版）",
+        weatherAm: "晴",
+        weatherPm: "晴",
+        tempRange: "18～26°C",
+        workStatus: "正常施作",
+        contractDays: "1095",
+        elapsedDays: "411",
+        plannedPct: "36.40",
+        actualPct: "35.80",
+        workItems: [
+          { part: "B1 層底版", desc: "結構混凝土澆置與振動搗實作業", qty: "180", unit: "m³", status: "合格" },
+          { part: "出入口區", desc: "洗車台沉砂池清淤與防溢座補強", qty: "1", unit: "式", status: "合格" }
+        ],
+        labors: [
+          { type: "混凝土工", count: 8 },
+          { type: "鋼筋工", count: 4 },
+          { type: "模板工", count: 2 },
+          { type: "測量員", count: 2 }
+        ],
+        equips: [
+          { type: "混凝土泵浦車", count: 1, note: "正常運轉" },
+          { type: "混凝土預拌車", count: 5, note: "分批進場" }
+        ],
+        safetyNote: "完成澆置前支撐系統覆核、高處防墜檢查，以及聯外道路車輪沖洗管制。",
+        qualityNote: "現場混凝土坍度試驗符合規範，已依批次製作抗壓試體待送驗。",
+        issueNote: "",
+        eotFlag: false,
+        tomorrowNote: "1. 進行底版養護灑水作業。\n2. 準備南側鋼筋自主檢查。",
+        reporterRole: "工務專員（待簽核）",
+        supervisorRole: "監造工程師（待簽核）",
+        chiefRole: "工地主任（待核章）"
+      },
+      {
+        rawNote: "12/28 豪雨 全工區因連續強降雨達停工標準全日停工 出工3人（交維／安全人員3） 抽水機3台。已啟動防汛巡檢、邊坡與圍籬加固，無積水災害。",
+        dateOffset: -2,
+        projectName: "示範標段｜地下車站土建統包工程（去識別化公開版）",
+        zoneName: "全工區（防汛巡查）",
+        weatherAm: "豪雨",
+        weatherPm: "陣雨",
+        tempRange: "16～20°C",
+        workStatus: "全日停工",
+        contractDays: "1095",
+        elapsedDays: "410",
+        plannedPct: "36.30",
+        actualPct: "35.50",
+        workItems: [
+          { part: "全工區", desc: "受強降雨影響達停工標準，全日暫停室外施工並啟動抽水備援", qty: "1", unit: "式", status: "未檢" },
+          { part: "圍籬與邊坡", desc: "施工圍籬纜索固定、防汛沙包覆檢及沉砂池水位監測", qty: "1", unit: "式", status: "合格" }
+        ],
+        labors: [
+          { type: "交維／安全人員", count: 3 }
+        ],
+        equips: [
+          { type: "沉水式抽水機", count: 3, note: "低窪處待命排水" }
+        ],
+        safetyNote: "切斷積水區臨時用電迴路，加派人員每 2 小時巡查圍籬與道路排水狀況。",
+        qualityNote: "已鋪設帆布保護未澆置區域鋼筋及材料，防止泥沙污染與鏽蝕。",
+        issueNote: "當日累計降雨量達合約停工檢討門檻（實際雨量數據【待補】氣象站資料），暫停室外澆置與開挖作業。",
+        eotFlag: true,
+        tomorrowNote: "1. 匯整氣象站雨量紀錄備查。\n2. 視放晴狀況辦理復工前安全總檢查。",
+        reporterRole: "工務專員（待簽核）",
+        supervisorRole: "監造工程師（待簽核）",
+        chiefRole: "工地主任（待核章）"
+      }
     ];
 
-    // MET 值參考 Compendium of Physical Activities 通用估算區間
-    const ACTIVITIES = [
-      { id: "jog", name: "慢跑（中速）", cat: "cardio", met: 7.0, icon: "fa-person-running", sub: "約 7–8 km/h" },
-      { id: "run", name: "路跑（較快）", cat: "cardio", met: 9.8, icon: "fa-gauge-high", sub: "約 9.5–10 km/h" },
-      { id: "walk", name: "快走健走", cat: "cardio", met: 4.3, icon: "fa-person-walking", sub: "約 5.5 km/h" },
-      { id: "bike", name: "騎自行車／飛輪", cat: "cardio", met: 7.5, icon: "fa-bicycle", sub: "中度有氧踩踏" },
-      { id: "rope", name: "跳繩", cat: "cardio", met: 11.8, icon: "fa-bolt", sub: "中高強度燃脂" },
-      { id: "hiit", name: "間歇訓練 HIIT", cat: "cardio", met: 8.5, icon: "fa-stopwatch", sub: "高強度循環" },
-      { id: "swim_free", name: "泳池游泳（自由式）", cat: "water", met: 8.0, icon: "fa-person-swimming", sub: "中強度連續游" },
-      { id: "swim_breast", name: "泳池游泳（蛙式）", cat: "water", met: 5.3, icon: "fa-water", sub: "中低強度休閒" },
-      { id: "open_water", name: "海泳／開放水域", cat: "water", met: 7.0, icon: "fa-umbrella-beach", sub: "含水流阻抗估算" },
-      { id: "weights", name: "重量訓練", cat: "strength", met: 5.0, icon: "fa-dumbbell", sub: "自由重量／器械" },
-      { id: "boxing", name: "拳擊／沙包訓練", cat: "strength", met: 7.8, icon: "fa-hand-fist", sub: "核心與心肺兼顧" },
-      { id: "core", name: "徒手核心訓練", cat: "strength", met: 4.0, icon: "fa-child-reaching", sub: "伏地挺身／棒式" },
-      { id: "hike", name: "登山健行", cat: "outdoor", met: 6.0, icon: "fa-mountain", sub: "步道上下坡" },
-      { id: "badminton", name: "羽球對打", cat: "outdoor", met: 5.5, icon: "fa-table-tennis-paddle-ball", sub: "一般娛樂對戰" },
-      { id: "basketball", name: "籃球鬥牛", cat: "outdoor", met: 6.5, icon: "fa-basketball", sub: "半場折返跑動" },
-      { id: "yoga", name: "瑜伽／伸展放鬆", cat: "daily", met: 2.5, icon: "fa-spa", sub: "柔韌與恢復訓練" },
-      { id: "stairs", name: "爬樓梯", cat: "daily", met: 8.0, icon: "fa-stairs", sub: "日常垂直有氧" },
-      { id: "custom", name: "自訂運動項目", cat: "daily", met: 6.0, icon: "fa-pen-to-square", sub: "自由填入 MET" }
-    ];
-
-    const STORAGE_KEY_RECORDS = "unit5_calorie_records_v1";
-    const STORAGE_KEY_PROFILE = "unit5_calorie_profile_v1";
-
-    let activeCategory = "all";
-    let activeActivityId = "jog";
-    let activeIntensity = 1.0;
-    let activeIntensityLabel = "標準";
-    let tdeeSex = "male";
+    let workItems = [];
+    let labors = [];
+    let equips = [];
+    let previewMode = "form";
     let toastTimer = null;
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str == null ? "" : str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -582,18 +681,23 @@
       return y + "-" + m + "-" + day;
     }
 
-    function readStorage(key, fallback) {
+    function makeDocNo(dateStr) {
+      return "SL-" + String(dateStr || getLocalDateStr(0)).replace(/-/g, "") + "-01";
+    }
+
+    function readLogs() {
       try {
-        const val = localStorage.getItem(key);
-        return val ? JSON.parse(val) : fallback;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
-        return fallback;
+        return [];
       }
     }
 
-    function writeStorage(key, data) {
+    function writeLogs(list) {
       try {
-        localStorage.setItem(key, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
         return true;
       } catch (e) {
         return false;
@@ -601,407 +705,853 @@
     }
 
     function init() {
-      const profile = readStorage(STORAGE_KEY_PROFILE, { weight: 70, goal: 500 });
-      document.getElementById("weightInput").value = profile.weight || 70;
-      document.getElementById("goalInput").value = profile.goal || 500;
-      document.getElementById("dateInput").value = getLocalDateStr(0);
-
-      renderCategories();
-      renderActivities();
-      renderEstimate();
-      renderAllStats();
-      calcTdee();
+      applyDemoScenario(0, true);
+      updateHistoryBadge();
     }
 
     function switchTab(tab) {
-      const isTracker = tab === "tracker";
-      document.getElementById("panelTracker").classList.toggle("hidden", !isTracker);
-      document.getElementById("panelTdee").classList.toggle("hidden", isTracker);
-
-      const btnT = document.getElementById("tabBtnTracker");
-      const btnD = document.getElementById("tabBtnTdee");
-
-      if (isTracker) {
-        btnT.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
-        btnD.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
+      const isEditor = tab === "editor";
+      document.getElementById("panelEditor").classList.toggle("hidden", !isEditor);
+      document.getElementById("panelHistory").classList.toggle("hidden", isEditor);
+      const bE = document.getElementById("tabBtnEditor");
+      const bH = document.getElementById("tabBtnHistory");
+      if (isEditor) {
+        bE.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
+        bH.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
       } else {
-        btnD.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
-        btnT.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
-        calcTdee();
+        bH.className = "tab-active inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition";
+        bE.className = "inline-flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 transition";
+        renderHistory();
       }
     }
 
-    function onProfileChange() {
-      const w = parseFloat(document.getElementById("weightInput").value) || 70;
-      const g = parseFloat(document.getElementById("goalInput").value) || 500;
-      writeStorage(STORAGE_KEY_PROFILE, {
-        weight: Math.min(250, Math.max(30, w)),
-        goal: Math.min(3000, Math.max(100, g))
+    function setPreviewMode(mode) {
+      previewMode = mode;
+      const isForm = mode === "form";
+      document.getElementById("previewFormBox").classList.toggle("hidden", !isForm);
+      document.getElementById("previewTextBox").classList.toggle("hidden", isForm);
+      const fBtn = document.getElementById("pvBtnForm");
+      const tBtn = document.getElementById("pvBtnText");
+      if (isForm) {
+        fBtn.className = "pv-active text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent transition";
+        tBtn.className = "text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent text-slate-300 hover:text-white transition";
+      } else {
+        tBtn.className = "pv-active text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent transition";
+        fBtn.className = "text-[11px] font-bold px-2.5 py-1 rounded-md border border-transparent text-slate-300 hover:text-white transition";
+      }
+    }
+
+    function onMetaChange() {
+      const d = document.getElementById("logDate").value;
+      const docInput = document.getElementById("docNo");
+      if (!docInput.value.trim() || docInput.value.indexOf("SL-") === 0) {
+        docInput.value = makeDocNo(d);
+      }
+      renderPreview();
+    }
+
+    function applyDemoScenario(idx, silent) {
+      const s = DEMO_SCENARIOS[idx] || DEMO_SCENARIOS[0];
+      const dateStr = getLocalDateStr(s.dateOffset);
+      document.getElementById("quickNoteInput").value = s.rawNote;
+      document.getElementById("logDate").value = dateStr;
+      document.getElementById("docNo").value = makeDocNo(dateStr);
+      document.getElementById("projectName").value = s.projectName;
+      document.getElementById("zoneName").value = s.zoneName;
+      document.getElementById("weatherAm").value = s.weatherAm;
+      document.getElementById("weatherPm").value = s.weatherPm;
+      document.getElementById("tempRange").value = s.tempRange;
+      document.getElementById("workStatus").value = s.workStatus;
+      document.getElementById("contractDays").value = s.contractDays;
+      document.getElementById("elapsedDays").value = s.elapsedDays;
+      document.getElementById("plannedPct").value = s.plannedPct;
+      document.getElementById("actualPct").value = s.actualPct;
+      document.getElementById("safetyNote").value = s.safetyNote;
+      document.getElementById("qualityNote").value = s.qualityNote;
+      document.getElementById("issueNote").value = s.issueNote;
+      document.getElementById("eotFlag").checked = Boolean(s.eotFlag);
+      document.getElementById("tomorrowNote").value = s.tomorrowNote;
+      document.getElementById("reporterRole").value = s.reporterRole;
+      document.getElementById("supervisorRole").value = s.supervisorRole;
+      document.getElementById("chiefRole").value = s.chiefRole;
+
+      workItems = s.workItems.map((x) => Object.assign({}, x));
+      labors = s.labors.map((x) => Object.assign({}, x));
+      equips = s.equips.map((x) => Object.assign({}, x));
+
+      renderWorkRows();
+      renderLaborRows();
+      renderEquipRows();
+      renderPreview();
+      if (!silent) showToast("已帶入公開示範範例 " + (idx + 1));
+    }
+
+    function resetBlankForm() {
+      const today = getLocalDateStr(0);
+      document.getElementById("quickNoteInput").value = "";
+      document.getElementById("logDate").value = today;
+      document.getElementById("docNo").value = makeDocNo(today);
+      document.getElementById("projectName").value = "";
+      document.getElementById("zoneName").value = "";
+      document.getElementById("weatherAm").value = "";
+      document.getElementById("weatherPm").value = "";
+      document.getElementById("tempRange").value = "";
+      document.getElementById("workStatus").value = "正常施作";
+      document.getElementById("contractDays").value = "";
+      document.getElementById("elapsedDays").value = "";
+      document.getElementById("plannedPct").value = "";
+      document.getElementById("actualPct").value = "";
+      document.getElementById("safetyNote").value = "";
+      document.getElementById("qualityNote").value = "";
+      document.getElementById("issueNote").value = "";
+      document.getElementById("eotFlag").checked = false;
+      document.getElementById("tomorrowNote").value = "";
+      document.getElementById("reporterRole").value = "";
+      document.getElementById("supervisorRole").value = "";
+      document.getElementById("chiefRole").value = "";
+
+      workItems = [{ part: "", desc: "", qty: "", unit: "式", status: "未檢" }];
+      labors = [{ type: "", count: "" }];
+      equips = [{ type: "", count: "", note: "" }];
+
+      renderWorkRows();
+      renderLaborRows();
+      renderEquipRows();
+      renderPreview();
+      showToast("已清空表單，未填欄位將自動標示【待補】");
+    }
+
+    // 智慧解析現場口語回報（純前端規則引擎，不捏造未提及數據）
+    function parseQuickNote() {
+      const text = document.getElementById("quickNoteInput").value.trim();
+      if (!text) {
+        showToast("請先在上方貼上工地現場回報文字");
+        return;
+      }
+
+      // 1. 日期（支援 12/30、2026/12/30、2026-12-30）
+      const fullDateMatch = text.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      const shortDateMatch = text.match(/(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?:[^\d]|$)/);
+      if (fullDateMatch) {
+        const y = fullDateMatch[1];
+        const m = String(parseInt(fullDateMatch[2], 10)).padStart(2, "0");
+        const d = String(parseInt(fullDateMatch[3], 10)).padStart(2, "0");
+        const ds = y + "-" + m + "-" + d;
+        document.getElementById("logDate").value = ds;
+        document.getElementById("docNo").value = makeDocNo(ds);
+      } else if (shortDateMatch) {
+        const y = new Date().getFullYear();
+        const m = String(parseInt(shortDateMatch[1], 10)).padStart(2, "0");
+        const d = String(parseInt(shortDateMatch[2], 10)).padStart(2, "0");
+        const ds = y + "-" + m + "-" + d;
+        document.getElementById("logDate").value = ds;
+        document.getElementById("docNo").value = makeDocNo(ds);
+      }
+
+      // 2. 天候
+      const weatherList = ["豪雨", "陣雨", "強風", "多雲", "晴", "陰"];
+      const amMatch = text.match(/上午\s*(豪雨|陣雨|強風|多雲|晴|陰)/);
+      const pmMatch = text.match(/下午\s*(豪雨|陣雨|強風|多雲|晴|陰)/);
+      if (amMatch) {
+        document.getElementById("weatherAm").value = amMatch[1] === "強風" ? "強風／停工" : amMatch[1];
+      }
+      if (pmMatch) {
+        document.getElementById("weatherPm").value = pmMatch[1] === "強風" ? "強風／停工" : pmMatch[1];
+      }
+      if (!amMatch && !pmMatch) {
+        for (let i = 0; i < weatherList.length; i++) {
+          if (text.indexOf(weatherList[i]) !== -1) {
+            const wVal = weatherList[i] === "強風" ? "強風／停工" : weatherList[i];
+            document.getElementById("weatherAm").value = wVal;
+            document.getElementById("weatherPm").value = wVal;
+            break;
+          }
+        }
+      }
+
+      // 3. 施工狀態
+      if (/全日停工|全面停工/.test(text)) {
+        document.getElementById("workStatus").value = "全日停工";
+      } else if (/暫停|停工|停作/.test(text)) {
+        document.getElementById("workStatus").value = "局部暫停";
+      } else if (/夜間/.test(text)) {
+        document.getElementById("workStatus").value = "夜間施工";
+      } else if (/復工/.test(text)) {
+        document.getElementById("workStatus").value = "復工整備";
+      } else {
+        document.getElementById("workStatus").value = "正常施作";
+      }
+
+      // 4. 工區關鍵字
+      const zoneMatch = text.match(/([A-Za-z0-9]+標段[^\s，。；]*|[A-Za-z0-9]+工區[^\s，。；]*|Y\d+[^\s，。；]*|[A-Za-z0-9]+區段[^\s，。；]*|全工區)/);
+      if (zoneMatch) {
+        document.getElementById("zoneName").value = zoneMatch[1].replace(/[，。；]+$/, "");
+      }
+
+      // 5. 出工解析（優先抓括號明細，再補總人數）
+      const parsedLabors = [];
+      const bracketMatch = text.match(/出工\s*\d+\s*人?\s*[（(]([^）)]+)[）)]/);
+      if (bracketMatch) {
+        const parts = bracketMatch[1].split(/[、，,\/\s]+/);
+        parts.forEach((p) => {
+          const m = p.match(/^([^\d]+?)\s*(\d+)\s*人?$/);
+          if (m) parsedLabors.push({ type: m[1].trim(), count: parseInt(m[2], 10) });
+        });
+      }
+      if (parsedLabors.length === 0) {
+        const totalMatch = text.match(/出工\s*(\d+)\s*人/);
+        if (totalMatch) {
+          parsedLabors.push({ type: "綜合工班（明細待補）", count: parseInt(totalMatch[1], 10) });
+        }
+      }
+      if (parsedLabors.length > 0) labors = parsedLabors;
+
+      // 6. 機具解析
+      const equipDict = ["挖土機", "吊車", "起重機", "泵浦車", "預拌車", "傾卸卡車", "卡車", "抽水機", "壓路機", "鑽機", "抓斗機", "推土機", "堆高機"];
+      const parsedEquips = [];
+      equipDict.forEach((name) => {
+        const re = new RegExp(name + "\\s*(\\d+)\\s*[台部輛]?");
+        const m = text.match(re);
+        if (m) parsedEquips.push({ type: name, count: parseInt(m[1], 10), note: "現場回報" });
       });
-      renderEstimate();
-      renderAllStats();
+      if (parsedEquips.length === 0) {
+        const eqTotal = text.match(/機具\s*(\d+)\s*[台部]/);
+        if (eqTotal) parsedEquips.push({ type: "現場機具（明細待補）", count: parseInt(eqTotal[1], 10), note: "" });
+      }
+      if (parsedEquips.length > 0) equips = parsedEquips;
+
+      // 7. 分句指派至 工項 / 異常 / 品管 / 安衛 / 明日
+      const sentences = text.split(/[。；\n]+/).map((s) => s.trim()).filter(Boolean);
+      const foundWork = [];
+      const foundIssue = [];
+      const foundQuality = [];
+      const foundSafety = [];
+      const foundTomorrow = [];
+
+      sentences.forEach((sent) => {
+        if (/明日|隔日|明天|後續待|續追蹤/.test(sent)) {
+          foundTomorrow.push(sent);
+        }
+        if (/管線|異常|停工|暫停|阻礙|會勘|衝突|缺失|豪雨|停擺/.test(sent)) {
+          foundIssue.push(sent);
+        }
+        if (/查驗|抽驗|合格|坍度|試體|保護層|自主檢查|抗壓/.test(sent)) {
+          foundQuality.push(sent);
+        }
+        if (/安衛|安全|防汛|護欄|PPE|洗車台|交維|巡查|圍籬|勤前/.test(sent)) {
+          foundSafety.push(sent);
+        }
+        if (/開挖|綁紮|模板|澆置|混凝土|連續壁|襯砌|吊裝|清淤|砌築|回填|整地|施作|完成/.test(sent)) {
+          const qtyMatch = sent.match(/(\d+(?:\.\d+)?)\s*(m³|m3|m²|m2|公尺|m|噸|t|式|處|組|孔)/i);
+          const qVal = qtyMatch ? qtyMatch[1] : "";
+          let uVal = "式";
+          if (qtyMatch) {
+            const rawU = qtyMatch[2].toLowerCase();
+            if (rawU === "m3" || rawU === "m³") uVal = "m³";
+            else if (rawU === "m2" || rawU === "m²") uVal = "m²";
+            else if (rawU === "公尺" || rawU === "m") uVal = "m";
+            else if (rawU === "噸" || rawU === "t") uVal = "t";
+            else uVal = qtyMatch[2];
+          }
+          const st = /合格/.test(sent) ? "合格" : (/暫停|異常|缺失|改善|停工/.test(sent) ? "改善中" : (/待檢|待查/.test(sent) ? "待檢" : "未檢"));
+          foundWork.push({
+            part: document.getElementById("zoneName").value || "主工區（待確認）",
+            desc: sent,
+            qty: qVal,
+            unit: uVal,
+            status: st
+          });
+        }
+      });
+
+      if (foundWork.length > 0) workItems = foundWork;
+      if (foundIssue.length > 0) {
+        document.getElementById("issueNote").value = foundIssue.join("；");
+        document.getElementById("eotFlag").checked = /停工|暫停|未標示|管線|豪雨|阻礙/.test(foundIssue.join(""));
+      }
+      if (foundQuality.length > 0) document.getElementById("qualityNote").value = foundQuality.join("；");
+      if (foundSafety.length > 0) document.getElementById("safetyNote").value = foundSafety.join("；");
+      if (foundTomorrow.length > 0) document.getElementById("tomorrowNote").value = foundTomorrow.join("\n");
+
+      renderWorkRows();
+      renderLaborRows();
+      renderEquipRows();
+      renderPreview();
+      showToast("已完成欄位解析！缺漏數值將保留空白並標記【待補】");
     }
 
-    function renderCategories() {
-      const box = document.getElementById("categoryTabs");
-      box.innerHTML = CATEGORIES.map((c) => {
-        const cls = c.id === activeCategory
-          ? "cat-active text-xs font-bold px-3 py-1.5 rounded-full border transition"
-          : "text-xs font-bold px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:border-amber-400 transition";
-        return "<button type=\"button\" onclick=\"selectCategory('" + c.id + "')\" class=\"" + cls + "\">" + escapeHtml(c.label) + "</button>";
-      }).join("");
-    }
+    // 動態列表渲染與編輯
+    function renderWorkRows() {
+      const box = document.getElementById("workRowsContainer");
+      const units = ["式", "m³", "m²", "m", "t", "處", "組", "孔"];
+      const statuses = ["未檢", "待檢", "合格", "改善中"];
 
-    function selectCategory(catId) {
-      activeCategory = catId;
-      renderCategories();
-      renderActivities();
-    }
-
-    function renderActivities() {
-      const grid = document.getElementById("activityGrid");
-      const list = activeCategory === "all"
-        ? ACTIVITIES
-        : ACTIVITIES.filter((a) => a.cat === activeCategory);
-
-      grid.innerHTML = list.map((a) => {
-        const active = a.id === activeActivityId;
-        const cls = active
-          ? "act-active text-left rounded-xl border p-3 transition flex items-start gap-2.5"
-          : "text-left rounded-xl border border-slate-200 bg-slate-50 hover:border-amber-400 p-3 transition flex items-start gap-2.5";
+      box.innerHTML = workItems.map((item, idx) => {
+        const unitOpts = units.map((u) => "<option value=\"" + u + "\"" + (item.unit === u ? " selected" : "") + ">" + u + "</option>").join("");
+        const stOpts = statuses.map((st) => "<option value=\"" + st + "\"" + (item.status === st ? " selected" : "") + ">" + st + "</option>").join("");
         return (
-          "<button type=\"button\" onclick=\"selectActivity('" + a.id + "')\" class=\"" + cls + "\">" +
-            "<span class=\"act-icon shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-slate-200 text-indigo-600 text-xs\">" +
-              "<i class=\"fa-solid " + a.icon + "\"></i>" +
-            "</span>" +
-            "<div class=\"min-w-0\">" +
-              "<div class=\"font-bold text-xs sm:text-sm truncate\">" + escapeHtml(a.name) + "</div>" +
-              "<div class=\"act-sub text-[10px] text-slate-500 mt-0.5\">MET " + a.met.toFixed(1) + "・" + escapeHtml(a.sub) + "</div>" +
+          "<div class=\"rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2\">" +
+            "<div class=\"flex items-center justify-between gap-2\">" +
+              "<span class=\"text-[11px] font-black text-slate-500\">工項 #" + (idx + 1) + "</span>" +
+              "<button type=\"button\" onclick=\"removeWorkRow(" + idx + ")\" class=\"text-xs text-slate-400 hover:text-rose-500\" title=\"移除工項\"><i class=\"fa-regular fa-trash-can\"></i></button>" +
             "</div>" +
-          "</button>"
+            "<div class=\"grid grid-cols-1 sm:grid-cols-12 gap-2\">" +
+              "<input type=\"text\" value=\"" + escapeHtml(item.part) + "\" placeholder=\"施工位置／分項\" oninput=\"updateWorkRow(" + idx + ", 'part', this.value)\" class=\"sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+              "<input type=\"text\" value=\"" + escapeHtml(item.qty) + "\" placeholder=\"數量\" oninput=\"updateWorkRow(" + idx + ", 'qty', this.value)\" class=\"sm:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+              "<select onchange=\"updateWorkRow(" + idx + ", 'unit', this.value)\" class=\"sm:col-span-3 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400\">" + unitOpts + "</select>" +
+              "<select onchange=\"updateWorkRow(" + idx + ", 'status', this.value)\" class=\"sm:col-span-3 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400\">" + stOpts + "</select>" +
+            "</div>" +
+            "<input type=\"text\" value=\"" + escapeHtml(item.desc) + "\" placeholder=\"施工內容摘要（例：底版鋼筋綁紮與保護層檢查）\" oninput=\"updateWorkRow(" + idx + ", 'desc', this.value)\" class=\"w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+          "</div>"
         );
       }).join("");
     }
 
-    function selectActivity(id) {
-      activeActivityId = id;
-      document.getElementById("customActivityBox").classList.toggle("hidden", id !== "custom");
-      renderActivities();
-      renderEstimate();
+    function addWorkRow() {
+      workItems.push({ part: "", desc: "", qty: "", unit: "式", status: "未檢" });
+      renderWorkRows();
+      renderPreview();
     }
 
-    function syncDuration(source) {
-      const range = document.getElementById("durationRange");
-      const input = document.getElementById("durationInput");
-      let val = source === "range" ? parseInt(range.value, 10) : parseInt(input.value, 10);
-      if (isNaN(val) || val < 1) val = 1;
-      if (val > 600) val = 600;
-      range.value = Math.min(180, val);
-      input.value = val;
-      document.getElementById("durationBadge").textContent = val + " 分鐘";
-      renderEstimate();
+    function removeWorkRow(idx) {
+      if (workItems.length <= 1) {
+        workItems[0] = { part: "", desc: "", qty: "", unit: "式", status: "未檢" };
+      } else {
+        workItems.splice(idx, 1);
+      }
+      renderWorkRows();
+      renderPreview();
     }
 
-    function setDuration(mins) {
-      document.getElementById("durationRange").value = Math.min(180, mins);
-      document.getElementById("durationInput").value = mins;
-      document.getElementById("durationBadge").textContent = mins + " 分鐘";
-      renderEstimate();
+    function updateWorkRow(idx, field, val) {
+      if (!workItems[idx]) return;
+      workItems[idx][field] = val;
+      renderPreview();
     }
 
-    function setIntensity(mult, label) {
-      activeIntensity = mult;
-      activeIntensityLabel = label;
-      const map = { 0.85: "intLow", 1.0: "intMid", 1.2: "intHigh" };
-      ["intLow", "intMid", "intHigh"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (id === map[mult]) {
-          el.className = "int-active rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-bold transition";
-        } else {
-          el.className = "rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-bold hover:border-amber-400 transition";
-        }
-      });
-      renderEstimate();
+    function renderLaborRows() {
+      const box = document.getElementById("laborRowsContainer");
+      box.innerHTML = labors.map((item, idx) =>
+        "<div class=\"flex items-center gap-1.5\">" +
+          "<input type=\"text\" value=\"" + escapeHtml(item.type) + "\" placeholder=\"工種（例：鋼筋工）\" oninput=\"updateLaborRow(" + idx + ", 'type', this.value)\" class=\"flex-1 min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+          "<input type=\"number\" min=\"0\" value=\"" + escapeHtml(item.count) + "\" placeholder=\"人\" oninput=\"updateLaborRow(" + idx + ", 'count', this.value)\" class=\"w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+          "<button type=\"button\" onclick=\"removeLaborRow(" + idx + ")\" class=\"text-xs text-slate-400 hover:text-rose-500 px-1\"><i class=\"fa-solid fa-xmark\"></i></button>" +
+        "</div>"
+      ).join("");
     }
 
-    function getCurrentCalculation() {
-      const act = ACTIVITIES.find((a) => a.id === activeActivityId) || ACTIVITIES[0];
-      const weight = Math.min(250, Math.max(30, parseFloat(document.getElementById("weightInput").value) || 70));
-      const mins = Math.min(600, Math.max(1, parseInt(document.getElementById("durationInput").value, 10) || 45));
+    function addLaborRow() {
+      labors.push({ type: "", count: "" });
+      renderLaborRows();
+      renderPreview();
+    }
 
-      let baseMet = act.met;
-      let name = act.name;
-      if (act.id === "custom") {
-        const cMet = parseFloat(document.getElementById("customMetInput").value);
-        baseMet = (!isNaN(cMet) && cMet >= 1.5 && cMet <= 15) ? cMet : 6.0;
-        const cName = document.getElementById("customNameInput").value.trim();
-        name = cName || "自訂運動項目";
+    function removeLaborRow(idx) {
+      if (labors.length <= 1) labors[0] = { type: "", count: "" };
+      else labors.splice(idx, 1);
+      renderLaborRows();
+      renderPreview();
+    }
+
+    function updateLaborRow(idx, field, val) {
+      if (!labors[idx]) return;
+      labors[idx][field] = field === "count" ? (val === "" ? "" : Math.max(0, parseInt(val, 10) || 0)) : val;
+      renderPreview();
+    }
+
+    function renderEquipRows() {
+      const box = document.getElementById("equipRowsContainer");
+      box.innerHTML = equips.map((item, idx) =>
+        "<div class=\"flex items-center gap-1.5\">" +
+          "<input type=\"text\" value=\"" + escapeHtml(item.type) + "\" placeholder=\"機具（例：挖土機）\" oninput=\"updateEquipRow(" + idx + ", 'type', this.value)\" class=\"flex-1 min-w-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+          "<input type=\"number\" min=\"0\" value=\"" + escapeHtml(item.count) + "\" placeholder=\"台\" oninput=\"updateEquipRow(" + idx + ", 'count', this.value)\" class=\"w-14 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-400\" />" +
+          "<button type=\"button\" onclick=\"removeEquipRow(" + idx + ")\" class=\"text-xs text-slate-400 hover:text-rose-500 px-1\"><i class=\"fa-solid fa-xmark\"></i></button>" +
+        "</div>"
+      ).join("");
+    }
+
+    function addEquipRow() {
+      equips.push({ type: "", count: "", note: "" });
+      renderEquipRows();
+      renderPreview();
+    }
+
+    function removeEquipRow(idx) {
+      if (equips.length <= 1) equips[0] = { type: "", count: "", note: "" };
+      else equips.splice(idx, 1);
+      renderEquipRows();
+      renderPreview();
+    }
+
+    function updateEquipRow(idx, field, val) {
+      if (!equips[idx]) return;
+      equips[idx][field] = field === "count" ? (val === "" ? "" : Math.max(0, parseInt(val, 10) || 0)) : val;
+      renderPreview();
+    }
+
+    function collectCurrentLog() {
+      const dateStr = document.getElementById("logDate").value || getLocalDateStr(0);
+      const validLabors = labors.filter((x) => (x.type && x.type.trim()) || x.count !== "");
+      const validEquips = equips.filter((x) => (x.type && x.type.trim()) || x.count !== "");
+      const laborTotal = validLabors.reduce((acc, x) => acc + (parseInt(x.count, 10) || 0), 0);
+      const equipTotal = validEquips.reduce((acc, x) => acc + (parseInt(x.count, 10) || 0), 0);
+      const cDays = document.getElementById("contractDays").value.trim();
+      const eDays = document.getElementById("elapsedDays").value.trim();
+      const remainDays = (cDays !== "" && eDays !== "") ? String(Math.max(0, parseInt(cDays, 10) - parseInt(eDays, 10))) : "";
+      const pPct = document.getElementById("plannedPct").value.trim();
+      const aPct = document.getElementById("actualPct").value.trim();
+      let diffPct = "";
+      if (pPct !== "" && aPct !== "") {
+        diffPct = (parseFloat(aPct) - parseFloat(pPct)).toFixed(2);
       }
 
-      const effectiveMet = +(baseMet * activeIntensity).toFixed(2);
-      const kcal = Math.round(effectiveMet * weight * (mins / 60));
-      const rate = +(kcal / mins).toFixed(1);
-
       return {
-        actId: act.id,
-        name: name,
-        icon: act.icon,
-        baseMet: baseMet,
-        effectiveMet: effectiveMet,
-        weight: weight,
-        mins: mins,
-        intensityLabel: activeIntensityLabel,
-        kcal: kcal,
-        rate: rate
+        date: dateStr,
+        docNo: document.getElementById("docNo").value.trim(),
+        projectName: document.getElementById("projectName").value.trim(),
+        zoneName: document.getElementById("zoneName").value.trim(),
+        weatherAm: document.getElementById("weatherAm").value,
+        weatherPm: document.getElementById("weatherPm").value,
+        tempRange: document.getElementById("tempRange").value.trim(),
+        workStatus: document.getElementById("workStatus").value,
+        contractDays: cDays,
+        elapsedDays: eDays,
+        remainDays: remainDays,
+        plannedPct: pPct,
+        actualPct: aPct,
+        diffPct: diffPct,
+        workItems: workItems.map((x) => Object.assign({}, x)),
+        labors: validLabors.map((x) => Object.assign({}, x)),
+        equips: validEquips.map((x) => Object.assign({}, x)),
+        laborTotal: laborTotal,
+        equipTotal: equipTotal,
+        safetyNote: document.getElementById("safetyNote").value.trim(),
+        qualityNote: document.getElementById("qualityNote").value.trim(),
+        issueNote: document.getElementById("issueNote").value.trim(),
+        eotFlag: document.getElementById("eotFlag").checked,
+        tomorrowNote: document.getElementById("tomorrowNote").value.trim(),
+        reporterRole: document.getElementById("reporterRole").value.trim(),
+        supervisorRole: document.getElementById("supervisorRole").value.trim(),
+        chiefRole: document.getElementById("chiefRole").value.trim()
       };
     }
 
-    function renderEstimate() {
-      const c = getCurrentCalculation();
-      document.getElementById("estMetTag").textContent = "等效 MET " + c.effectiveMet.toFixed(1);
-      document.getElementById("estActName").textContent = c.name + "｜" + c.intensityLabel + " " + c.mins + " 分鐘";
-      document.getElementById("estKcalBig").textContent = c.kcal.toLocaleString("zh-TW");
-      document.getElementById("estRate").textContent = "平均約 " + c.rate + " kcal／分鐘";
-      document.getElementById("estFormula").textContent =
-        c.kcal + " = " + c.effectiveMet.toFixed(2) + " × " + c.weight + "kg × (" + c.mins + "/60)";
-
-      document.getElementById("eqRice").textContent = (c.kcal / 280).toFixed(1) + " 碗";
-      document.getElementById("eqBoba").textContent = (c.kcal / 600).toFixed(2) + " 杯";
-      document.getElementById("eqChicken").textContent = (c.kcal / 650).toFixed(2) + " 份";
-    }
-
-    function getRecords() {
-      const list = readStorage(STORAGE_KEY_RECORDS, []);
-      return Array.isArray(list) ? list : [];
-    }
-
-    function addRecord() {
-      const c = getCurrentCalculation();
-      const dateStr = document.getElementById("dateInput").value || getLocalDateStr(0);
-      const note = document.getElementById("noteInput").value.trim();
-      const records = getRecords();
-      records.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        date: dateStr,
-        name: c.name,
-        icon: c.icon,
-        intensity: c.intensityLabel,
-        mins: c.mins,
-        met: c.effectiveMet,
-        weight: c.weight,
-        kcal: c.kcal,
-        note: note
-      });
-      const saved = writeStorage(STORAGE_KEY_RECORDS, records.slice(0, 200));
-      document.getElementById("noteInput").value = "";
-      renderAllStats();
-      if (saved) {
-        showToast("已加入紀錄：" + c.name + "（-" + c.kcal + " kcal）");
-      } else {
-        showToast("瀏覽器限制本機儲存，本次變更可能無法保留");
+    function pendingTagHtml(val, suffix) {
+      if (val == null || String(val).trim() === "") {
+        return "<span class=\"text-amber-700 font-bold bg-amber-50 px-1 rounded\">（待補）</span>";
       }
+      return escapeHtml(String(val)) + (suffix ? escapeHtml(suffix) : "");
     }
 
-    function deleteRecord(id) {
-      const records = getRecords().filter((r) => r.id !== id);
-      writeStorage(STORAGE_KEY_RECORDS, records);
-      renderAllStats();
-      showToast("已刪除該筆紀錄");
+    function pendingTagText(val, suffix) {
+      if (val == null || String(val).trim() === "") return "（待補）";
+      return String(val) + (suffix || "");
     }
 
-    function clearAllRecords() {
-      if (!confirm("確定要清空所有運動紀錄嗎？此動作無法復原。")) return;
-      writeStorage(STORAGE_KEY_RECORDS, []);
-      renderAllStats();
-      showToast("已清空全部紀錄");
+    function buildOneLineSummary(log) {
+      const z = log.zoneName || "未填工區";
+      const w = (log.weatherAm || "待補") + "/" + (log.weatherPm || "待補");
+      const issueShort = log.issueNote ? (log.eotFlag ? "，含異常／EOT追蹤事項" : "，含協調備註") : "，無重大異常";
+      return log.date + "（" + w + "）" + z + "｜" + log.workStatus + "，出工 " + log.laborTotal + " 人、機具 " + log.equipTotal + " 台" + issueShort + "。";
     }
 
-    function loadSampleData() {
-      const w = parseFloat(document.getElementById("weightInput").value) || 70;
-      const samples = [
-        { offset: 0, name: "泳池游泳（自由式）", icon: "fa-person-swimming", intensity: "標準", mins: 40, met: 8.0, note: "示範：間歇游 1,200 公尺" },
-        { offset: -1, name: "慢跑（中速）", icon: "fa-person-running", intensity: "標準", mins: 35, met: 7.0, note: "示範：公園夜跑 5K" },
-        { offset: -2, name: "重量訓練", icon: "fa-dumbbell", intensity: "高強度", mins: 50, met: 6.0, note: "示範：推拉腿肌力訓練" },
-        { offset: -3, name: "快走健走", icon: "fa-person-walking", intensity: "標準", mins: 45, met: 4.3, note: "示範：飯後快走散步" },
-        { offset: -4, name: "拳擊／沙包訓練", icon: "fa-hand-fist", intensity: "標準", mins: 30, met: 7.8, note: "示範：有氧拳擊課程" },
-        { offset: -5, name: "騎自行車／飛輪", icon: "fa-bicycle", intensity: "輕鬆", mins: 50, met: 6.38, note: "示範：河濱自行車道" },
-        { offset: -6, name: "海泳／開放水域", icon: "fa-umbrella-beach", intensity: "標準", mins: 45, met: 7.0, note: "示範：週末水域訓練" }
-      ];
-      const baseId = Date.now();
-      const newRecords = samples.map((s, idx) => ({
-        id: baseId + idx,
-        date: getLocalDateStr(s.offset),
-        name: s.name,
-        icon: s.icon,
-        intensity: s.intensity,
-        mins: s.mins,
-        met: s.met,
-        weight: w,
-        kcal: Math.round(s.met * w * (s.mins / 60)),
-        note: s.note
-      }));
-      writeStorage(STORAGE_KEY_RECORDS, newRecords);
-      renderAllStats();
-      showToast("已載入 7 日示範紀錄，可查看下方趨勢圖！");
+    function buildTextReport(log) {
+      const lines = [];
+      lines.push("【土木工程監工日誌】" + (log.docNo ? " " + log.docNo : ""));
+      lines.push("一句話摘要：" + buildOneLineSummary(log));
+      lines.push("────────────────────────");
+      lines.push("一、基本資料");
+      lines.push("・工程名稱：" + pendingTagText(log.projectName));
+      lines.push("・填報日期：" + pendingTagText(log.date) + "｜狀態：" + log.workStatus);
+      lines.push("・工區位置：" + pendingTagText(log.zoneName));
+      lines.push("・天候狀況：上午 " + pendingTagText(log.weatherAm) + " ／ 下午 " + pendingTagText(log.weatherPm) + (log.tempRange ? "（" + log.tempRange + "）" : ""));
+      lines.push("・工期天數：核定 " + pendingTagText(log.contractDays, " 天") + "／累計 " + pendingTagText(log.elapsedDays, " 天") + "／剩餘 " + pendingTagText(log.remainDays, " 天"));
+      const diffLabel = log.diffPct !== "" ? ((parseFloat(log.diffPct) >= 0 ? "（超前 +" : "（落後 ") + log.diffPct + "%）") : "";
+      lines.push("・工程進度：預定 " + pendingTagText(log.plannedPct, "%") + "／實際 " + pendingTagText(log.actualPct, "%") + diffLabel);
+      lines.push("");
+      lines.push("二、主要施工項目");
+      const nonEmptyWork = log.workItems.filter((x) => (x.part && x.part.trim()) || (x.desc && x.desc.trim()));
+      if (nonEmptyWork.length === 0) {
+        lines.push("（待補）");
+      } else {
+        nonEmptyWork.forEach((w, idx) => {
+          const qStr = w.qty !== "" ? w.qty + " " + w.unit : "數量（待補）";
+          lines.push((idx + 1) + ". [" + (w.part || "位置待補") + "] " + (w.desc || "內容待補") + "｜" + qStr + "｜查驗：" + w.status);
+        });
+      }
+      lines.push("");
+      lines.push("三、出工與機具統計");
+      const laborStr = log.labors.length > 0
+        ? log.labors.map((l) => (l.type || "工種待補") + " " + (l.count === "" ? "待補" : l.count + "人")).join("、")
+        : "（待補）";
+      const equipStr = log.equips.length > 0
+        ? log.equips.map((e) => (e.type || "機具待補") + " " + (e.count === "" ? "待補" : e.count + "台")).join("、")
+        : "（待補）";
+      lines.push("・出工合計 " + log.laborTotal + " 人：" + laborStr);
+      lines.push("・機具合計 " + log.equipTotal + " 台：" + equipStr);
+      lines.push("");
+      lines.push("四、安衛、品管與異常協調");
+      lines.push("・安衛環保：" + pendingTagText(log.safetyNote));
+      lines.push("・品管查驗：" + pendingTagText(log.qualityNote));
+      lines.push("・異常／協調：" + (log.issueNote ? (log.eotFlag ? "[EOT追蹤] " : "") + log.issueNote : "無異常或（待補）"));
+      lines.push("・隔日預定／追蹤：" + pendingTagText(log.tomorrowNote));
+      lines.push("");
+      lines.push("五、簽核欄（角色）");
+      lines.push("填報：" + pendingTagText(log.reporterRole) + " ｜ 監造：" + pendingTagText(log.supervisorRole) + " ｜ 核章：" + pendingTagText(log.chiefRole));
+      return lines.join("\n");
     }
 
-    function renderAllStats() {
-      const records = getRecords();
-      const today = getLocalDateStr(0);
-      const goal = Math.max(100, parseFloat(document.getElementById("goalInput").value) || 500);
+    function renderPreview() {
+      const log = collectCurrentLog();
+      document.getElementById("laborSumBadge").textContent = log.laborTotal;
+      document.getElementById("equipSumBadge").textContent = log.equipTotal;
+      document.getElementById("oneLineSummary").textContent = buildOneLineSummary(log);
 
-      const todayList = records.filter((r) => r.date === today);
-      const todayKcal = todayList.reduce((acc, r) => acc + (r.kcal || 0), 0);
-      const todayMins = todayList.reduce((acc, r) => acc + (r.mins || 0), 0);
-      const pct = Math.min(100, Math.round((todayKcal / goal) * 100));
+      const nonEmptyWork = log.workItems.filter((x) => (x.part && x.part.trim()) || (x.desc && x.desc.trim()));
+      const workRowsHtml = nonEmptyWork.length === 0
+        ? "<tr><td colspan=\"4\" class=\"border border-slate-300 px-2 py-2 text-center text-amber-700 bg-amber-50 font-bold\">（待補施工項目）</td></tr>"
+        : nonEmptyWork.map((w, idx) => {
+            const qText = w.qty !== "" ? escapeHtml(w.qty + " " + w.unit) : "<span class=\"text-amber-700 font-bold\">（待補）</span>";
+            const badgeCls = w.status === "合格"
+              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+              : (w.status === "改善中" ? "text-rose-700 bg-rose-50 border-rose-200" : "text-slate-600 bg-slate-100 border-slate-200");
+            return (
+              "<tr>" +
+                "<td class=\"border border-slate-300 px-2 py-1.5 font-bold align-top\">" + (idx + 1) + ". " + pendingTagHtml(w.part) + "</td>" +
+                "<td class=\"border border-slate-300 px-2 py-1.5 align-top\">" + pendingTagHtml(w.desc) + "</td>" +
+                "<td class=\"border border-slate-300 px-2 py-1.5 text-center align-top whitespace-nowrap\">" + qText + "</td>" +
+                "<td class=\"border border-slate-300 px-1.5 py-1.5 text-center align-top whitespace-nowrap\"><span class=\"inline-block border px-1.5 py-0.5 rounded text-[10px] font-bold " + badgeCls + "\">" + escapeHtml(w.status) + "</span></td>" +
+              "</tr>"
+            );
+          }).join("");
 
-      document.getElementById("statTodayKcal").textContent = todayKcal.toLocaleString("zh-TW");
-      document.getElementById("statGoalText").textContent = pct + "%（目標 " + goal.toLocaleString("zh-TW") + " kcal）";
-      const bar = document.getElementById("statGoalBar");
-      bar.style.width = pct + "%";
-      bar.className = pct >= 100
-        ? "h-full bg-emerald-500 rounded-full transition-all duration-300"
-        : "h-full bg-amber-500 rounded-full transition-all duration-300";
+      const laborHtml = log.labors.length > 0
+        ? log.labors.map((l) => escapeHtml(l.type || "工種待補") + " <strong>" + (l.count === "" ? "待補" : l.count) + "</strong>人").join("、")
+        : "<span class=\"text-amber-700 font-bold\">（待補）</span>";
+      const equipHtml = log.equips.length > 0
+        ? log.equips.map((e) => escapeHtml(e.type || "機具待補") + " <strong>" + (e.count === "" ? "待補" : e.count) + "</strong>台").join("、")
+        : "<span class=\"text-amber-700 font-bold\">（待補）</span>";
 
-      document.getElementById("statTodayMins").textContent = todayMins.toLocaleString("zh-TW");
-      document.getElementById("statTodaySessions").textContent = todayList.length > 0
-        ? "今日共完成 " + todayList.length + " 筆運動"
-        : "今日尚未新增運動紀錄";
+      const diffBadge = log.diffPct !== ""
+        ? (parseFloat(log.diffPct) >= 0
+            ? " <span class=\"text-emerald-700 font-bold\">(+" + escapeHtml(log.diffPct) + "%)</span>"
+            : " <span class=\"text-rose-700 font-bold\">(" + escapeHtml(log.diffPct) + "%)</span>")
+        : "";
 
-      const weekDates = [];
-      for (let i = -6; i <= 0; i++) weekDates.push(getLocalDateStr(i));
-      const weekMap = {};
-      weekDates.forEach((d) => { weekMap[d] = 0; });
-      records.forEach((r) => {
-        if (Object.prototype.hasOwnProperty.call(weekMap, r.date)) {
-          weekMap[r.date] += (r.kcal || 0);
-        }
-      });
+      const issueCellHtml = log.issueNote
+        ? (log.eotFlag ? "<span class=\"inline-block bg-rose-100 text-rose-700 border border-rose-300 px-1.5 py-0.5 rounded text-[10px] font-black mr-1\">EOT追蹤</span>" : "") + escapeHtml(log.issueNote)
+        : "<span class=\"text-slate-400\">無異常或（待補）</span>";
 
-      const weekTotal = Object.values(weekMap).reduce((a, b) => a + b, 0);
-      const weekAvg = Math.round(weekTotal / 7);
-      const fatGrams = Math.round((weekTotal / 7700) * 1000);
-
-      document.getElementById("statWeekKcal").textContent = weekTotal.toLocaleString("zh-TW");
-      document.getElementById("statWeekAvg").textContent = "日均消耗 " + weekAvg.toLocaleString("zh-TW") + " kcal";
-      document.getElementById("statFatGrams").textContent = fatGrams.toLocaleString("zh-TW");
-
-      renderWeeklyChart(weekDates, weekMap, goal);
-      renderRecords();
-    }
-
-    function renderWeeklyChart(dates, weekMap, goal) {
-      const container = document.getElementById("weeklyChart");
-      const values = dates.map((d) => weekMap[d] || 0);
-      const maxVal = Math.max(goal * 1.15, ...values, 200);
-      const goalBottomPct = Math.max(2, Math.min(98, (goal / maxVal) * 100));
-      const dayNames = ["日", "一", "二", "三", "四", "五", "六"];
-      const todayStr = getLocalDateStr(0);
-
-      const valsRow = dates.map((d) => {
-        const val = weekMap[d] || 0;
-        const reached = val >= goal;
-        return (
-          "<div class=\"flex-1 min-w-[60px] text-center text-[11px] font-black " +
-          (reached ? "text-emerald-600" : "text-slate-600") + "\">" +
-          val.toLocaleString("zh-TW") +
-          "</div>"
-        );
-      }).join("");
-
-      const barsRow = dates.map((d) => {
-        const val = weekMap[d] || 0;
-        const heightPct = val > 0 ? Math.max(4, Math.round((val / maxVal) * 100)) : 0;
-        const reached = val >= goal;
-        const dateObj = new Date(d + "T00:00:00");
-        const label = (dateObj.getMonth() + 1) + "/" + dateObj.getDate() + " (" + dayNames[dateObj.getDay()] + ")";
-        const barColor = reached ? "bg-emerald-500 hover:bg-emerald-400" : "bg-amber-400 hover:bg-amber-300";
-        return (
-          "<div class=\"flex-1 min-w-[60px] h-full flex items-end justify-center px-2 z-10\">" +
-            "<div class=\"w-full max-w-[44px] rounded-t-lg transition-all duration-300 " + barColor +
-            "\" style=\"height: " + heightPct + "%;\" title=\"" +
-            escapeHtml(label + "：" + val + " kcal") + "\"></div>" +
-          "</div>"
-        );
-      }).join("");
-
-      const labelsRow = dates.map((d) => {
-        const dateObj = new Date(d + "T00:00:00");
-        const label = (dateObj.getMonth() + 1) + "/" + dateObj.getDate() + " (" + dayNames[dateObj.getDay()] + ")";
-        const cls = d === todayStr
-          ? "text-slate-900 underline decoration-amber-500 decoration-2"
-          : "text-slate-500";
-        return "<div class=\"flex-1 min-w-[60px] text-center text-[11px] font-bold " + cls + "\">" + escapeHtml(label) + "</div>";
-      }).join("");
-
-      container.innerHTML =
-        "<div class=\"min-w-[460px] pt-4\">" +
-          "<div class=\"flex gap-1.5 mb-1\">" + valsRow + "</div>" +
-          "<div class=\"relative h-36 flex items-end gap-1.5 border-b border-slate-200\">" +
-            "<div class=\"absolute left-0 right-0 border-t-2 border-dashed border-slate-400/70 pointer-events-none z-0\" style=\"bottom: " + goalBottomPct.toFixed(1) + "%;\">" +
-              "<span class=\"absolute right-1 -top-5 bg-slate-800 text-white text-[10px] font-bold px-1.5 py-0.5 rounded\">目標 " + goal.toLocaleString("zh-TW") + "</span>" +
-            "</div>" +
-            barsRow +
+      document.getElementById("previewFormBox").innerHTML =
+        "<div class=\"space-y-2.5\">" +
+          "<div class=\"text-center border-b-2 border-slate-800 pb-2\">" +
+            "<div class=\"text-base font-black tracking-widest text-slate-900\">土木工程監工日誌</div>" +
+            "<div class=\"text-[10px] text-slate-500 mt-0.5\">表單編號：" + pendingTagHtml(log.docNo) + " ｜ 狀態：<strong>" + escapeHtml(log.workStatus) + "</strong></div>" +
           "</div>" +
-          "<div class=\"flex gap-1.5 mt-2\">" + labelsRow + "</div>" +
+          "<table class=\"w-full border-collapse text-[11px]\">" +
+            "<tbody>" +
+              "<tr>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left w-20\">工程名稱</th>" +
+                "<td colspan=\"3\" class=\"border border-slate-300 px-2 py-1\">" + pendingTagHtml(log.projectName) + "</td>" +
+              "</tr>" +
+              "<tr>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">填報日期</th>" +
+                "<td class=\"border border-slate-300 px-2 py-1 font-bold\">" + pendingTagHtml(log.date) + "</td>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left w-16\">天候</th>" +
+                "<td class=\"border border-slate-300 px-2 py-1\">上：" + pendingTagHtml(log.weatherAm) + " / 下：" + pendingTagHtml(log.weatherPm) + (log.tempRange ? " (" + escapeHtml(log.tempRange) + ")" : "") + "</td>" +
+              "</tr>" +
+              "<tr>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">工區位置</th>" +
+                "<td colspan=\"3\" class=\"border border-slate-300 px-2 py-1\">" + pendingTagHtml(log.zoneName) + "</td>" +
+              "</tr>" +
+              "<tr>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">工期天數</th>" +
+                "<td class=\"border border-slate-300 px-2 py-1\">核定 " + pendingTagHtml(log.contractDays) + "／累計 " + pendingTagHtml(log.elapsedDays) + "／剩 " + pendingTagHtml(log.remainDays) + " 天</td>" +
+                "<th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">進度</th>" +
+                "<td class=\"border border-slate-300 px-2 py-1\">預 " + pendingTagHtml(log.plannedPct, "%") + " / 實 " + pendingTagHtml(log.actualPct, "%") + diffBadge + "</td>" +
+              "</tr>" +
+            "</tbody>" +
+          "</table>" +
+
+          "<div>" +
+            "<div class=\"font-black text-[11px] bg-slate-800 text-white px-2 py-1\">一、主要施工項目與檢驗狀態</div>" +
+            "<table class=\"w-full border-collapse text-[11px]\">" +
+              "<thead>" +
+                "<tr class=\"bg-slate-100\">" +
+                  "<th class=\"border border-slate-300 px-2 py-1 text-left w-24\">位置／分項</th>" +
+                  "<th class=\"border border-slate-300 px-2 py-1 text-left\">施工內容摘要</th>" +
+                  "<th class=\"border border-slate-300 px-2 py-1 text-center w-16\">數量</th>" +
+                  "<th class=\"border border-slate-300 px-1.5 py-1 text-center w-14\">查驗</th>" +
+                "</tr>" +
+              "</thead>" +
+              "<tbody>" + workRowsHtml + "</tbody>" +
+            "</table>" +
+          "</div>" +
+
+          "<div>" +
+            "<div class=\"font-black text-[11px] bg-slate-800 text-white px-2 py-1\">二、當日出工與施工機具</div>" +
+            "<table class=\"w-full border-collapse text-[11px]\">" +
+              "<tbody>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left w-24\">出工 (" + log.laborTotal + "人)</th><td class=\"border border-slate-300 px-2 py-1\">" + laborHtml + "</td></tr>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">機具 (" + log.equipTotal + "台)</th><td class=\"border border-slate-300 px-2 py-1\">" + equipHtml + "</td></tr>" +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+
+          "<div>" +
+            "<div class=\"font-black text-[11px] bg-slate-800 text-white px-2 py-1\">三、安衛品管、異常協調與隔日追蹤</div>" +
+            "<table class=\"w-full border-collapse text-[11px]\">" +
+              "<tbody>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left w-24\">安衛環保</th><td class=\"border border-slate-300 px-2 py-1\">" + pendingTagHtml(log.safetyNote) + "</td></tr>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">品管抽驗</th><td class=\"border border-slate-300 px-2 py-1\">" + pendingTagHtml(log.qualityNote) + "</td></tr>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">異常／協調</th><td class=\"border border-slate-300 px-2 py-1\">" + issueCellHtml + "</td></tr>" +
+                "<tr><th class=\"border border-slate-300 bg-slate-100 px-2 py-1 text-left\">隔日追蹤</th><td class=\"border border-slate-300 px-2 py-1 whitespace-pre-line\">" + pendingTagHtml(log.tomorrowNote) + "</td></tr>" +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+
+          "<table class=\"w-full border-collapse text-[11px] text-center\">" +
+            "<tbody>" +
+              "<tr class=\"bg-slate-100\">" +
+                "<th class=\"border border-slate-300 py-1 w-1/3\">填報人員</th>" +
+                "<th class=\"border border-slate-300 py-1 w-1/3\">監造單位</th>" +
+                "<th class=\"border border-slate-300 py-1 w-1/3\">工地主任核章</th>" +
+              "</tr>" +
+              "<tr>" +
+                "<td class=\"border border-slate-300 py-3\">" + pendingTagHtml(log.reporterRole) + "</td>" +
+                "<td class=\"border border-slate-300 py-3\">" + pendingTagHtml(log.supervisorRole) + "</td>" +
+                "<td class=\"border border-slate-300 py-3\">" + pendingTagHtml(log.chiefRole) + "</td>" +
+              "</tr>" +
+            "</tbody>" +
+          "</table>" +
         "</div>";
+
+      document.getElementById("previewTextBox").textContent = buildTextReport(log);
     }
 
-    function renderRecords() {
-      const filter = document.getElementById("logFilterSelect").value;
-      const all = getRecords();
-      const clearBtn = document.getElementById("clearRecordsBtn");
-      clearBtn.classList.toggle("hidden", all.length === 0);
+    // 儲存／歷史管理
+    function saveCurrentLog() {
+      const log = collectCurrentLog();
+      const logs = readLogs();
+      const entry = Object.assign({ id: Date.now(), savedAt: new Date().toISOString() }, log);
+      const existingIdx = logs.findIndex((x) => x.date === log.date && x.zoneName === log.zoneName);
+      if (existingIdx !== -1) {
+        entry.id = logs[existingIdx].id;
+        logs[existingIdx] = entry;
+      } else {
+        logs.unshift(entry);
+      }
+      logs.sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : b.id - a.id)));
+      const ok = writeLogs(logs.slice(0, 100));
+      updateHistoryBadge();
+      showToast(ok ? "已儲存 " + log.date + " 監工日誌至本機紀錄！" : "瀏覽器限制本機儲存，無法保留紀錄");
+    }
 
-      const today = getLocalDateStr(0);
-      const weekStart = getLocalDateStr(-6);
+    function updateHistoryBadge() {
+      const count = readLogs().length;
+      document.getElementById("historyCountBadge").textContent = count;
+    }
 
-      const filtered = all.filter((r) => {
-        if (filter === "today") return r.date === today;
-        if (filter === "week") return r.date >= weekStart && r.date <= today;
+    function loadSampleLogs() {
+      const extra = [
+        {
+          id: Date.now() + 101,
+          date: getLocalDateStr(-3),
+          docNo: makeDocNo(getLocalDateStr(-3)),
+          projectName: "示範標段｜地下車站土建統包工程（去識別化公開版）",
+          zoneName: "C 區段（側牆鋼筋）",
+          weatherAm: "多雲",
+          weatherPm: "晴",
+          tempRange: "19～25°C",
+          workStatus: "正常施作",
+          contractDays: "1095",
+          elapsedDays: "409",
+          remainDays: "686",
+          plannedPct: "36.15",
+          actualPct: "35.50",
+          diffPct: "-0.65",
+          workItems: [{ part: "側牆 B1-B2", desc: "側牆主筋與箍筋綁紮作業", qty: "12", unit: "t", status: "合格" }],
+          labors: [{ type: "鋼筋工", count: 8 }, { type: "測量員", count: 2 }, { type: "模板工", count: 4 }],
+          equips: [{ type: "移動式起重機", count: 1, note: "鋼筋吊運" }],
+          laborTotal: 14,
+          equipTotal: 1,
+          safetyNote: "高架作業安全帶鉤掛檢查合格。",
+          qualityNote: "間距與搭接長度自主檢查通過。",
+          issueNote: "",
+          eotFlag: false,
+          tomorrowNote: "準備模板封模查驗。",
+          reporterRole: "工務專員（待簽核）",
+          supervisorRole: "監造工程師（待簽核）",
+          chiefRole: "工地主任（待核章）"
+        },
+        {
+          id: Date.now() + 102,
+          date: getLocalDateStr(-4),
+          docNo: makeDocNo(getLocalDateStr(-4)),
+          projectName: "示範標段｜地下車站土建統包工程（去識別化公開版）",
+          zoneName: "A 區段（中間柱周邊）",
+          weatherAm: "晴",
+          weatherPm: "晴",
+          tempRange: "20～27°C",
+          workStatus: "正常施作",
+          contractDays: "1095",
+          elapsedDays: "408",
+          remainDays: "687",
+          plannedPct: "36.05",
+          actualPct: "35.42",
+          diffPct: "-0.63",
+          workItems: [{ part: "水平支撐層", desc: "第三層水平鋼支撐架設與預壓施作", qty: "1", unit: "式", status: "合格" }],
+          labors: [{ type: "鋼構組立工", count: 6 }, { type: "電焊工", count: 3 }, { type: "交維／安全人員", count: 2 }],
+          equips: [{ type: "移動式起重機", count: 2, note: "吊裝鋼支撐" }, { type: "傾卸卡車", count: 2, note: "出土作業" }],
+          laborTotal: 11,
+          equipTotal: 4,
+          safetyNote: "吊裝半徑淨空管制與指揮手配置合格。",
+          qualityNote: "支撐預壓力讀值記錄完成。",
+          issueNote: "",
+          eotFlag: false,
+          tomorrowNote: "持續觀測支撐應變計與傾斜管讀值。",
+          reporterRole: "工務專員（待簽核）",
+          supervisorRole: "監造工程師（待簽核）",
+          chiefRole: "工地主任（待核章）"
+        }
+      ];
+
+      const demoLogs = DEMO_SCENARIOS.map((s, idx) => {
+        const dStr = getLocalDateStr(s.dateOffset);
+        const lTotal = s.labors.reduce((a, b) => a + b.count, 0);
+        const eTotal = s.equips.reduce((a, b) => a + b.count, 0);
+        const rDays = String(parseInt(s.contractDays, 10) - parseInt(s.elapsedDays, 10));
+        const dPct = (parseFloat(s.actualPct) - parseFloat(s.plannedPct)).toFixed(2);
+        return {
+          id: Date.now() + idx,
+          date: dStr,
+          docNo: makeDocNo(dStr),
+          projectName: s.projectName,
+          zoneName: s.zoneName,
+          weatherAm: s.weatherAm,
+          weatherPm: s.weatherPm,
+          tempRange: s.tempRange,
+          workStatus: s.workStatus,
+          contractDays: s.contractDays,
+          elapsedDays: s.elapsedDays,
+          remainDays: rDays,
+          plannedPct: s.plannedPct,
+          actualPct: s.actualPct,
+          diffPct: dPct,
+          workItems: s.workItems.map((x) => Object.assign({}, x)),
+          labors: s.labors.map((x) => Object.assign({}, x)),
+          equips: s.equips.map((x) => Object.assign({}, x)),
+          laborTotal: lTotal,
+          equipTotal: eTotal,
+          safetyNote: s.safetyNote,
+          qualityNote: s.qualityNote,
+          issueNote: s.issueNote,
+          eotFlag: s.eotFlag,
+          tomorrowNote: s.tomorrowNote,
+          reporterRole: s.reporterRole,
+          supervisorRole: s.supervisorRole,
+          chiefRole: s.chiefRole
+        };
+      }).concat(extra);
+
+      writeLogs(demoLogs);
+      updateHistoryBadge();
+      switchTab("history");
+      showToast("已載入 5 日去識別化示範監工日誌！");
+    }
+
+    function renderHistory() {
+      const all = readLogs();
+      updateHistoryBadge();
+      document.getElementById("clearAllBtn").classList.toggle("hidden", all.length === 0);
+
+      // KPIs
+      document.getElementById("kpiLogCount").textContent = all.length;
+      if (all.length > 0) {
+        const sorted = all.slice().sort((a, b) => (a.date > b.date ? 1 : -1));
+        document.getElementById("kpiDateSpan").textContent = sorted[0].date + " ～ " + sorted[sorted.length - 1].date;
+        const lSum = all.reduce((a, b) => a + (b.laborTotal || 0), 0);
+        document.getElementById("kpiLaborTotal").textContent = lSum.toLocaleString("zh-TW");
+        document.getElementById("kpiLaborAvg").textContent = "日均 " + Math.round(lSum / all.length) + " 人";
+        const latestWithPct = all.find((x) => x.diffPct !== "" && x.diffPct != null);
+        if (latestWithPct) {
+          const dv = parseFloat(latestWithPct.diffPct);
+          document.getElementById("kpiProgressDiff").textContent = (dv >= 0 ? "+" : "") + latestWithPct.diffPct;
+          document.getElementById("kpiProgressDetail").textContent = "預定 " + latestWithPct.plannedPct + "% / 實際 " + latestWithPct.actualPct + "%";
+        } else {
+          document.getElementById("kpiProgressDiff").textContent = "--";
+          document.getElementById("kpiProgressDetail").textContent = "尚無含進度數據之紀錄";
+        }
+        document.getElementById("kpiEotCount").textContent = all.filter((x) => x.eotFlag).length;
+      } else {
+        document.getElementById("kpiDateSpan").textContent = "尚未儲存任何日誌";
+        document.getElementById("kpiLaborTotal").textContent = "0";
+        document.getElementById("kpiLaborAvg").textContent = "日均 0 人";
+        document.getElementById("kpiProgressDiff").textContent = "--";
+        document.getElementById("kpiProgressDetail").textContent = "尚無含進度數據之紀錄";
+        document.getElementById("kpiEotCount").textContent = "0";
+      }
+
+      // 圖表（最近 10 筆依日期正序）
+      renderLaborChart(all);
+
+      // 篩選
+      const kw = document.getElementById("searchKeyword").value.trim().toLowerCase();
+      const st = document.getElementById("filterStatus").value;
+      const filtered = all.filter((item) => {
+        if (st === "eot" && !item.eotFlag) return false;
+        if (st !== "all" && st !== "eot" && item.workStatus !== st) return false;
+        if (kw) {
+          const blob = [item.date, item.zoneName, item.issueNote, item.safetyNote, item.qualityNote,
+            (item.workItems || []).map((w) => w.part + " " + w.desc).join(" ")].join(" ").toLowerCase();
+          if (blob.indexOf(kw) === -1) return false;
+        }
         return true;
       });
 
-      const container = document.getElementById("recordsContainer");
+      const tableBox = document.getElementById("historyTableBox");
       if (filtered.length === 0) {
-        container.innerHTML =
+        tableBox.innerHTML =
           "<div class=\"text-center py-8 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200\">" +
-            "<i class=\"fa-regular fa-clipboard text-2xl mb-2 block\"></i>" +
-            "目前沒有符合條件的運動紀錄。可由上方加入一筆，或點擊右上角「載入 7 日示範紀錄」預覽效果。" +
+            "<i class=\"fa-regular fa-folder-open text-2xl mb-2 block\"></i>" +
+            "目前沒有符合條件的歷史紀錄。可點右上角「載入 5 日示範紀錄」，或回到編輯頁儲存今日日誌。" +
           "</div>";
         return;
       }
 
-      const rows = filtered.map((r) =>
-        "<tr class=\"border-b border-slate-100 hover:bg-slate-50 transition\">" +
-          "<td class=\"py-3 px-3 text-xs font-bold text-slate-500 whitespace-nowrap\">" + escapeHtml(r.date) + "</td>" +
-          "<td class=\"py-3 px-3 text-sm font-bold text-slate-900 whitespace-nowrap\">" +
-            "<i class=\"fa-solid " + escapeHtml(r.icon || "fa-person-running") + " text-indigo-500 mr-2\"></i>" +
-            escapeHtml(r.name) +
-          "</td>" +
-          "<td class=\"py-3 px-3 text-xs text-slate-600 whitespace-nowrap\">" + escapeHtml(r.intensity) + "・" + r.mins + " 分鐘</td>" +
-          "<td class=\"py-3 px-3 text-xs font-mono text-slate-500 whitespace-nowrap\">MET " + Number(r.met).toFixed(1) + "</td>" +
-          "<td class=\"py-3 px-3 text-sm font-black text-amber-600 whitespace-nowrap\">-" + Number(r.kcal).toLocaleString("zh-TW") + " kcal</td>" +
-          "<td class=\"py-3 px-3 text-xs text-slate-500 max-w-[200px] truncate\">" + escapeHtml(r.note || "—") + "</td>" +
-          "<td class=\"py-3 px-3 text-right whitespace-nowrap\">" +
-            "<button type=\"button\" onclick=\"deleteRecord(" + r.id + ")\" class=\"text-xs text-slate-400 hover:text-rose-500 transition\" title=\"刪除\">" +
-              "<i class=\"fa-regular fa-trash-can\"></i>" +
-            "</button>" +
-          "</td>" +
-        "</tr>"
-      ).join("");
+      const rows = filtered.map((item) => {
+        const badge = item.workStatus === "正常施作"
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : (item.workStatus === "全日停工" ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-amber-50 text-amber-800 border-amber-200");
+        const eotBadge = item.eotFlag ? " <span class=\"inline-block bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded text-[10px] font-black\">EOT</span>" : "";
+        return (
+          "<tr class=\"border-b border-slate-100 hover:bg-slate-50 transition\">" +
+            "<td class=\"py-3 px-3 text-xs font-bold text-slate-700 whitespace-nowrap\">" + escapeHtml(item.date) + eotBadge + "</td>" +
+            "<td class=\"py-3 px-3 text-xs text-slate-600 max-w-[180px] truncate\">" + escapeHtml(item.zoneName || "（待補）") + "</td>" +
+            "<td class=\"py-3 px-3 text-xs whitespace-nowrap\"><span class=\"border px-2 py-0.5 rounded-full font-bold text-[11px] " + badge + "\">" + escapeHtml(item.workStatus) + "</span></td>" +
+            "<td class=\"py-3 px-3 text-xs font-bold text-slate-800 whitespace-nowrap\">" + (item.laborTotal || 0) + " 人 / " + (item.equipTotal || 0) + " 台</td>" +
+            "<td class=\"py-3 px-3 text-xs font-mono text-slate-600 whitespace-nowrap\">" + (item.actualPct ? escapeHtml(item.actualPct) + "%" : "—") + "</td>" +
+            "<td class=\"py-3 px-3 text-xs text-slate-500 max-w-[200px] truncate\">" + escapeHtml(item.issueNote || "無異常") + "</td>" +
+            "<td class=\"py-3 px-3 text-right whitespace-nowrap space-x-2\">" +
+              "<button type=\"button\" onclick=\"loadLogToEditor(" + item.id + ")\" class=\"text-xs font-bold text-indigo-600 hover:text-indigo-800\">載入</button>" +
+              "<button type=\"button\" onclick=\"copySavedLog(" + item.id + ")\" class=\"text-xs font-bold text-emerald-600 hover:text-emerald-800\">複製</button>" +
+              "<button type=\"button\" onclick=\"deleteSavedLog(" + item.id + ")\" class=\"text-xs text-slate-400 hover:text-rose-500\">刪除</button>" +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
 
-      container.innerHTML =
+      tableBox.innerHTML =
         "<div class=\"overflow-x-auto\">" +
           "<table class=\"w-full text-left border-collapse\">" +
             "<thead>" +
-              "<tr class=\"bg-slate-50 border-y border-slate-200 text-[11px] font-bold text-slate-500 uppercase\">" +
+              "<tr class=\"bg-slate-50 border-y border-slate-200 text-[11px] font-bold text-slate-500\">" +
                 "<th class=\"py-2.5 px-3\">日期</th>" +
-                "<th class=\"py-2.5 px-3\">運動項目</th>" +
-                "<th class=\"py-2.5 px-3\">強度／時間</th>" +
-                "<th class=\"py-2.5 px-3\">MET</th>" +
-                "<th class=\"py-2.5 px-3\">消耗熱量</th>" +
-                "<th class=\"py-2.5 px-3\">備註</th>" +
+                "<th class=\"py-2.5 px-3\">工區位置</th>" +
+                "<th class=\"py-2.5 px-3\">施工狀態</th>" +
+                "<th class=\"py-2.5 px-3\">出工／機具</th>" +
+                "<th class=\"py-2.5 px-3\">實際進度</th>" +
+                "<th class=\"py-2.5 px-3\">異常／協調摘要</th>" +
                 "<th class=\"py-2.5 px-3 text-right\">操作</th>" +
               "</tr>" +
             "</thead>" +
@@ -1010,6 +1560,87 @@
         "</div>";
     }
 
+    function renderLaborChart(all) {
+      const box = document.getElementById("laborChartBox");
+      if (all.length === 0) {
+        box.innerHTML = "<div class=\"text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200\">尚無日誌資料可供繪圖，請先儲存日誌或點擊右上角「載入 5 日示範紀錄」。</div>";
+        return;
+      }
+      const list = all.slice().sort((a, b) => (a.date > b.date ? 1 : -1)).slice(-10);
+      const maxVal = Math.max(...list.map((x) => x.laborTotal || 0), 5);
+      const bars = list.map((item) => {
+        const v = item.laborTotal || 0;
+        const pct = v > 0 ? Math.max(6, Math.round((v / maxVal) * 100)) : 0;
+        const color = (item.eotFlag || item.workStatus !== "正常施作") ? "bg-rose-500" : "bg-indigo-500";
+        const shortD = String(item.date || "").slice(5);
+        return (
+          "<div class=\"flex-1 min-w-[52px] flex flex-col items-center gap-1\">" +
+            "<div class=\"text-[11px] font-black text-slate-700\">" + v + " 人</div>" +
+            "<div class=\"w-full h-32 flex items-end justify-center px-2 border-b border-slate-200\">" +
+              "<div class=\"w-full max-w-[40px] rounded-t-lg transition-all duration-300 " + color + "\" style=\"height: " + pct + "%;\" title=\"" + escapeHtml(item.date + "：" + v + " 人（" + item.workStatus + "）") + "\"></div>" +
+            "</div>" +
+            "<div class=\"text-[11px] font-bold text-slate-500\">" + escapeHtml(shortD) + "</div>" +
+          "</div>"
+        );
+      }).join("");
+      box.innerHTML = "<div class=\"flex items-end gap-1.5 min-w-[360px] pt-2\">" + bars + "</div>";
+    }
+
+    function loadLogToEditor(id) {
+      const item = readLogs().find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("logDate").value = item.date || getLocalDateStr(0);
+      document.getElementById("docNo").value = item.docNo || "";
+      document.getElementById("projectName").value = item.projectName || "";
+      document.getElementById("zoneName").value = item.zoneName || "";
+      document.getElementById("weatherAm").value = item.weatherAm || "";
+      document.getElementById("weatherPm").value = item.weatherPm || "";
+      document.getElementById("tempRange").value = item.tempRange || "";
+      document.getElementById("workStatus").value = item.workStatus || "正常施作";
+      document.getElementById("contractDays").value = item.contractDays || "";
+      document.getElementById("elapsedDays").value = item.elapsedDays || "";
+      document.getElementById("plannedPct").value = item.plannedPct || "";
+      document.getElementById("actualPct").value = item.actualPct || "";
+      document.getElementById("safetyNote").value = item.safetyNote || "";
+      document.getElementById("qualityNote").value = item.qualityNote || "";
+      document.getElementById("issueNote").value = item.issueNote || "";
+      document.getElementById("eotFlag").checked = Boolean(item.eotFlag);
+      document.getElementById("tomorrowNote").value = item.tomorrowNote || "";
+      document.getElementById("reporterRole").value = item.reporterRole || "";
+      document.getElementById("supervisorRole").value = item.supervisorRole || "";
+      document.getElementById("chiefRole").value = item.chiefRole || "";
+      workItems = (item.workItems && item.workItems.length > 0) ? item.workItems.map((x) => Object.assign({}, x)) : [{ part: "", desc: "", qty: "", unit: "式", status: "未檢" }];
+      labors = (item.labors && item.labors.length > 0) ? item.labors.map((x) => Object.assign({}, x)) : [{ type: "", count: "" }];
+      equips = (item.equips && item.equips.length > 0) ? item.equips.map((x) => Object.assign({}, x)) : [{ type: "", count: "", note: "" }];
+      renderWorkRows();
+      renderLaborRows();
+      renderEquipRows();
+      renderPreview();
+      switchTab("editor");
+      showToast("已載入 " + item.date + " 日誌，可繼續編輯");
+    }
+
+    function copySavedLog(id) {
+      const item = readLogs().find((x) => x.id === id);
+      if (!item) return;
+      copyText(buildTextReport(item), "已複製 " + item.date + " 文字彙報！");
+    }
+
+    function deleteSavedLog(id) {
+      const list = readLogs().filter((x) => x.id !== id);
+      writeLogs(list);
+      renderHistory();
+      showToast("已刪除該筆日誌");
+    }
+
+    function clearAllLogs() {
+      if (!confirm("確定要清空所有已儲存的監工日誌嗎？此動作無法復原。")) return;
+      writeLogs([]);
+      renderHistory();
+      showToast("已清空全部歷史紀錄");
+    }
+
+    // 複製、AI 潤飾指令、列印、CSV 匯出
     function copyText(text, successMsg) {
       if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
@@ -1038,90 +1669,79 @@
       showToast(ok ? successMsg : "瀏覽器阻擋自動複製，請手動複製內容");
     }
 
-    function copyTodaySummary() {
-      const today = getLocalDateStr(0);
-      const todayList = getRecords().filter((r) => r.date === today);
-      const goal = Math.max(100, parseFloat(document.getElementById("goalInput").value) || 500);
-      if (todayList.length === 0) {
-        const c = getCurrentCalculation();
-        const text = "【運動熱量試算 " + today + "】\n項目：" + c.name + "（" + c.intensityLabel + " " + c.mins + " 分鐘）\n預估消耗：" + c.kcal + " kcal（MET " + c.effectiveMet.toFixed(1) + "）";
-        copyText(text, "今日尚無紀錄，已複製目前試算結果！");
-        return;
-      }
-      const totalKcal = todayList.reduce((acc, r) => acc + (r.kcal || 0), 0);
-      const totalMins = todayList.reduce((acc, r) => acc + (r.mins || 0), 0);
-      const lines = ["【運動熱量日記 " + today + "】"];
-      todayList.forEach((r, idx) => {
-        lines.push((idx + 1) + ". " + r.name + "（" + r.intensity + " " + r.mins + " 分）→ -" + r.kcal + " kcal" + (r.note ? "｜" + r.note : ""));
-      });
-      lines.push("合計：" + totalMins + " 分鐘，消耗 " + totalKcal + " kcal（目標 " + goal + " kcal，達成 " + Math.round((totalKcal / goal) * 100) + "%）");
-      copyText(lines.join("\n"), "已複製今日運動摘要！");
+    function copyTextReport() {
+      copyText(buildTextReport(collectCurrentLog()), "已複製監工日誌文字彙報，可直接貼進 LINE！");
     }
 
-    function exportCsv() {
-      const records = getRecords();
-      if (records.length === 0) {
-        showToast("目前尚無紀錄可匯出");
-        return;
+    function copyAiPolishPrompt() {
+      const report = buildTextReport(collectCurrentLog());
+      const prompt =
+        "# Role（角色設定）\n" +
+        "你是一位具備臺灣公共工程實務經驗的資深工務主管與監造文書顧問。\n\n" +
+        "# Context（當日監工日誌草稿）\n" +
+        report + "\n\n" +
+        "# Task（核心任務）\n" +
+        "1. 請將上方草稿潤飾為專業、客觀且符合臺灣公共工程用語的「正式工務日報摘要」與「對業主／監造回報要點」。\n" +
+        "2. 語氣沉穩精練、去口語化、避免 AI 腔調。\n" +
+        "3. 若有【EOT追蹤】或異常事項，請補上 2–3 項客觀的佐證留存建議（如會勘紀錄、停工影像、氣象資料）。\n\n" +
+        "# Constraints（嚴格限制）\n" +
+        "1. 嚴禁捏造或推估草稿中未出現的數量、金額、日期、高程與法規條號，所有標記為（待補）的項目請原樣保留提醒。\n" +
+        "2. 一律使用繁體中文。";
+      copyText(prompt, "已複製 AI 潤飾提示詞，可貼至 Gemini / ChatGPT！");
+    }
+
+    function printForm() {
+      if (previewMode !== "form") {
+        setPreviewMode("form");
       }
-      const header = ["日期", "運動項目", "強度", "時間(分鐘)", "等效MET", "體重(kg)", "消耗熱量(kcal)", "備註"];
-      const csvEscape = (v) => {
-        const s = String(v == null ? "" : v).replace(/"/g, "\"\"");
-        return "\"" + s + "\"";
-      };
-      const rows = records.map((r) => [
-        r.date, r.name, r.intensity, r.mins, Number(r.met).toFixed(2), r.weight, r.kcal, r.note || ""
-      ].map(csvEscape).join(","));
-      const csvContent = "\uFEFF" + [header.map(csvEscape).join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      window.print();
+    }
+
+    function csvEscape(v) {
+      const s = String(v == null ? "" : v).replace(/"/g, "\"\"");
+      return "\"" + s + "\"";
+    }
+
+    function downloadCsv(filename, rowsArr) {
+      const header = ["日期", "表單編號", "工程名稱", "工區位置", "上午天候", "下午天候", "施工狀態", "核定工期(天)", "累計天數(天)", "剩餘天數(天)", "預定進度(%)", "實際進度(%)", "差異(%)", "出工合計(人)", "機具合計(台)", "施工項目摘要", "安衛環保", "品管抽驗", "異常協調", "EOT追蹤", "隔日追蹤"];
+      const lines = [header.map(csvEscape).join(",")];
+      rowsArr.forEach((r) => {
+        const workSummary = (r.workItems || [])
+          .filter((w) => (w.part && w.part.trim()) || (w.desc && w.desc.trim()))
+          .map((w) => "[" + (w.part || "") + "]" + (w.desc || "") + "(" + (w.qty || "待補") + w.unit + "/" + w.status + ")")
+          .join("；");
+        lines.push([
+          r.date, r.docNo, r.projectName, r.zoneName, r.weatherAm, r.weatherPm, r.workStatus,
+          r.contractDays, r.elapsedDays, r.remainDays, r.plannedPct, r.actualPct, r.diffPct,
+          r.laborTotal, r.equipTotal, workSummary, r.safetyNote, r.qualityNote, r.issueNote,
+          r.eotFlag ? "是" : "否", r.tomorrowNote
+        ].map(csvEscape).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "calorie-log-" + getLocalDateStr(0) + ".csv";
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("已匯出 CSV 紀錄檔！");
     }
 
-    function setTdeeSex(sex) {
-      tdeeSex = sex;
-      const mBtn = document.getElementById("sexMaleBtn");
-      const fBtn = document.getElementById("sexFemaleBtn");
-      if (sex === "male") {
-        mBtn.className = "int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition";
-        fBtn.className = "rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition";
-      } else {
-        fBtn.className = "int-active rounded-xl border border-slate-200 py-2.5 text-sm font-bold transition";
-        mBtn.className = "rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-bold hover:border-amber-400 transition";
+    function exportCurrentCsv() {
+      const log = collectCurrentLog();
+      downloadCsv("site-log-" + log.date + ".csv", [log]);
+      showToast("已匯出單日 CSV（Excel 開啟不亂碼）");
+    }
+
+    function exportAllCsv() {
+      const logs = readLogs();
+      if (logs.length === 0) {
+        showToast("目前尚無歷史紀錄可匯出");
+        return;
       }
-      calcTdee();
-    }
-
-    function calcTdee() {
-      const age = Math.min(100, Math.max(15, parseFloat(document.getElementById("tdeeAge").value) || 30));
-      const height = Math.min(230, Math.max(120, parseFloat(document.getElementById("tdeeHeight").value) || 170));
-      const weight = Math.min(250, Math.max(30, parseFloat(document.getElementById("tdeeWeight").value) || 70));
-      const factor = parseFloat(document.getElementById("tdeeActivity").value) || 1.375;
-
-      const bmr = tdeeSex === "male"
-        ? Math.round(10 * weight + 6.25 * height - 5 * age + 5)
-        : Math.round(10 * weight + 6.25 * height - 5 * age - 161);
-      const tdee = Math.round(bmr * factor);
-      const bmi = weight / Math.pow(height / 100, 2);
-
-      let bmiTag = "正常範圍";
-      if (bmi < 18.5) bmiTag = "體重過輕";
-      else if (bmi >= 24 && bmi < 27) bmiTag = "過重";
-      else if (bmi >= 27) bmiTag = "肥胖範圍（衛福部成人標準）";
-
-      document.getElementById("tdeeBmrVal").textContent = bmr.toLocaleString("zh-TW");
-      document.getElementById("tdeeTotalVal").textContent = tdee.toLocaleString("zh-TW");
-      document.getElementById("tdeeCutMild").textContent = Math.max(bmr, tdee - 300).toLocaleString("zh-TW") + " kcal";
-      document.getElementById("tdeeCutStd").textContent = Math.max(bmr, tdee - 500).toLocaleString("zh-TW") + " kcal";
-      document.getElementById("tdeeBulk").textContent = (tdee + 250).toLocaleString("zh-TW") + " kcal";
-      document.getElementById("tdeeBmiText").textContent = bmi.toFixed(1) + "（" + bmiTag + "）";
+      downloadCsv("site-logs-all-" + getLocalDateStr(0) + ".csv", logs);
+      showToast("已匯出全部 " + logs.length + " 筆監工日誌 CSV！");
     }
 
     function showToast(msg) {
@@ -1129,7 +1749,7 @@
       document.getElementById("toastMsg").textContent = msg;
       toast.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
     }
 
     init();
