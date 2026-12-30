@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【單元8】工地日常安全衛生自主檢查表（離線保密網頁版）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --dark: #0f172a;
+      --accent: #14b8a6;
+      --pass-bg: #dcfce7;
+      --pass-text: #166534;
+      --pass-border: #86efac;
+      --fail-bg: #fee2e2;
+      --fail-text: #991b1b;
+      --fail-border: #fca5a5;
+      --improve-bg: #fef3c7;
+      --improve-text: #92400e;
+      --improve-border: #fcd34d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Header */
+    header {
+      background: var(--dark);
+      color: #fff;
+      border-bottom: 4px solid var(--accent);
+      padding: 20px 24px;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 184, 166, 0.2);
+      color: #99f6e4;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+    .subtitle { color: #cbd5e1; font-size: 13px; margin-top: 4px; max-width: 680px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #475569; }
+    .btn-dark:hover { background: #334155; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: #fff; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 800; color: var(--text); }
+    .card-body { padding: 20px; }
+
+    /* Privacy Banner */
+    .notice {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #134e4a;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .dot-offline {
+      width: 10px; height: 10px; border-radius: 50%; background: #0d9488;
+      margin-top: 5px; flex-shrink: 0;
+    }
+
+    /* Form Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    /* Checklist Table */
+    .check-list { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+    .check-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .check-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .check-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .check-num {
+      display: inline-block;
+      background: var(--dark);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 6px;
+    }
+    .radio-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .radio-pill input { display: none; }
+    .radio-pill span {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    .radio-pill input[value="合格"]:checked + span {
+      background: var(--pass-bg); color: var(--pass-text); border-color: var(--pass-border);
+    }
+    .radio-pill input[value="不合格"]:checked + span {
+      background: var(--fail-bg); color: var(--fail-text); border-color: var(--fail-border);
+    }
+    .radio-pill input[value="待改善"]:checked + span {
+      background: var(--improve-bg); color: var(--improve-text); border-color: var(--improve-border);
+    }
+    .item-note {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    /* Form Actions */
+    .form-footer {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 2px; }
+
+    /* Records Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 13px; }
+    th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    tr:hover td { background: #f8fafc; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin: 1px 2px 1px 0;
+    }
+    .tag-pass { background: var(--pass-bg); color: var(--pass-text); }
+    .tag-fail { background: var(--fail-bg); color: var(--fail-text); }
+    .tag-improve { background: var(--improve-bg); color: var(--improve-text); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 999;
+    }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="badge">單元 8｜離線 AI 的介紹及 Bot 機器人（完全離線保密版）</div>
+        <h1>工地日常安全衛生自主檢查表</h1>
+        <p class="subtitle">零外部 CDN、零連網相依，斷網環境亦可完整執行。巡檢紀錄自動儲存於瀏覽器本機 LocalStorage，並支援一鍵匯出 CSV 報表（Excel 直接開啟不亂碼）。</p>
+      </div>
+      <div class="header-actions">
+        <a href="./index.html" class="btn btn-dark">← 返回九宮格首頁</a>
+        <button type="button" class="btn btn-primary" onclick="exportCSV()">匯出 CSV 報表</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice">
+      <div class="dot-offline"></div>
+      <div>
+        <strong>離線保密模式運行中：</strong>本網頁不載入任何外部字型、圖庫或 API，所有工地巡檢資料僅留存於您的電腦瀏覽器（<code>LocalStorage</code>），確保敏感工程資料絕不外洩。
+      </div>
+    </div>
+
+    <!-- 統計 KPI -->
+    <section class="kpi-row">
+      <div class="kpi-box">
+        <div class="kpi-label">已儲存巡檢紀錄</div>
+        <div id="kpiTotal" class="kpi-val" style="color:#0f172a;">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">全項合格次數</div>
+        <div id="kpiAllPass" class="kpi-val" style="color:#166534;">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">含待改善項目</div>
+        <div id="kpiImprove" class="kpi-val" style="color:#92400e;">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">含不合格警示</div>
+        <div id="kpiFail" class="kpi-val" style="color:#991b1b;">0</div>
+      </div>
+    </section>
+
+    <!-- 巡檢表單 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>新增／填寫每日安衛自主檢查表</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoSample()">載入範例資料（測試用）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearForm()">清空欄位</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="inspectionForm" onsubmit="saveRecord(event)">
+          <div class="grid-3">
+            <div class="field">
+              <label for="checkDate">檢查日期 *</label>
+              <input type="date" id="checkDate" required />
+            </div>
+            <div class="field">
+              <label for="siteName">工地名稱 *</label>
+              <input type="text" id="siteName" required placeholder="例如：捷運黃線 Y6 車站工區" />
+            </div>
+            <div class="field">
+              <label for="inspector">巡檢人員姓名 *</label>
+              <input type="text" id="inspector" required placeholder="例如：楊智淵" />
+            </div>
+          </div>
+
+          <div class="check-list" id="checkItemsContainer"></div>
+
+          <div class="field" style="margin-top:16px;">
+            <label for="overallNote">綜合巡檢備註／現場處置建議</label>
+            <textarea id="overallNote" rows="2" placeholder="可填寫當日天氣、異常處置追蹤或復查時間..."></textarea>
+          </div>
+
+          <div class="form-footer">
+            <span style="font-size:12px; color:#64748b;">提示：送出後將自動寫入瀏覽器 LocalStorage，重新整理頁面也不會遺失。</span>
+            <button type="submit" class="btn btn-primary">儲存本筆巡檢紀錄</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 歷史紀錄表格 -->
+    <section class="card">
+      <div class="card-header">
+        <h2>已儲存之巡檢紀錄（LocalStorage 本機資料庫）</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportCSV()">匯出 CSV (Excel)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copySummary()">複製文字摘要</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearAllRecords()">清除全部紀錄</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>檢查日期</th>
+              <th>工地名稱</th>
+              <th>巡檢人員</th>
+              <th>各項安衛檢核結果</th>
+              <th>綜合備註</th>
+              <th style="text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 楊智淵｜國立高雄科技大學 土木工程系 電腦應用實作實習 單元 8《離線 AI 的介紹及 Bot 機器人》｜純本機離線保密版
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "unit8_safety_checklist_offline_v1";
+
+    const CHECK_ITEMS = [
+      { id: "helmet", title: "安全帽與反光背心佩戴", desc: "進場作業人員均正確佩戴安全帽、反光背心與安全鞋" },
+      { id: "scaffold", title: "施工架護欄完整性", desc: "上下設備、交叉拉桿、護欄及踏腳板穩固無缺漏" },
+      { id: "elcb", title: "臨時用電漏電斷路器", desc: "分電箱接地良好、漏電斷路器測試正常、電纜架高" },
+      { id: "shoring", title: "開挖區擋土支撐檢查", desc: "支撐構材無變形鬆動、周邊安全護欄與警示燈完備" },
+      { id: "extinguisher", title: "滅火器配置檢點", desc: "壓力指針位於綠色正常區、置於明顯易取處且未過期" }
+    ];
+
+    let records = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      renderRecords();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderCheckItems() {
+      const container = document.getElementById("checkItemsContainer");
+      container.innerHTML = CHECK_ITEMS.map((item, idx) => `
+        <div class="check-item">
+          <div class="check-top">
+            <div>
+              <span class="check-title"><span class="check-num">${idx + 1}</span>${esc(item.title)}</span>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;">${esc(item.desc)}</div>
+            </div>
+            <div class="radio-group">
+              <label class="radio-pill">
+                <input type="radio" name="status_${item.id}" value="合格" checked />
+                <span>合格</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="status_${item.id}" value="不合格" />
+                <span>不合格</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="status_${item.id}" value="待改善" />
+                <span>待改善</span>
+              </label>
+            </div>
+          </div>
+          <input type="text" class="item-note" id="note_${item.id}" placeholder="選填：缺失位置或改善說明..." />
+        </div>
+      `).join("");
+    }
+
+    function setTodayDate() {
+      const d = new Date();
+      const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      document.getElementById("checkDate").value = iso;
+    }
+
+    function clearForm() {
+      document.getElementById("inspectionForm").reset();
+      setTodayDate();
+      renderCheckItems();
+    }
+
+    function fillDemoSample() {
+      setTodayDate();
+      document.getElementById("siteName").value = "高雄捷運黃線 Y6 車站工區";
+      document.getElementById("inspector").value = "楊智淵";
+      const demo = {
+        helmet: { status: "合格", note: "現場人員裝備齊全" },
+        scaffold: { status: "待改善", note: "南側 B 區踏腳板待補固定扣" },
+        elcb: { status: "合格", note: "測試鈕動作正常" },
+        shoring: { status: "合格", note: "水平支撐與警示燈正常" },
+        extinguisher: { status: "不合格", note: "臨時辦公室旁 1 支壓力偏低，已通知更換" }
+      };
+      CHECK_ITEMS.forEach((item) => {
+        const r = document.querySelector(`input[name="status_${item.id}"][value="${demo[item.id].status}"]`);
+        if (r) r.checked = true;
+        document.getElementById(`note_${item.id}`).value = demo[item.id].note;
+      });
+      document.getElementById("overallNote").value = "已通知相關班組於今日下午 16:00 前完成缺失改善並複查。";
+      showToast("已載入範例資料，可直接點擊「儲存本筆巡檢紀錄」");
+    }
+
+    function saveRecord(e) {
+      e.preventDefault();
+      const items = CHECK_ITEMS.map((item) => {
+        const checked = document.querySelector(`input[name="status_${item.id}"]:checked`);
+        return {
+          id: item.id,
+          title: item.title,
+          status: checked ? checked.value : "合格",
+          note: document.getElementById(`note_${item.id}`).value.trim()
+        };
+      });
+      const rec = {
+        id: Date.now(),
+        checkDate: document.getElementById("checkDate").value,
+        siteName: document.getElementById("siteName").value.trim(),
+        inspector: document.getElementById("inspector").value.trim(),
+        items,
+        overallNote: document.getElementById("overallNote").value.trim()
+      };
+      records.unshift(rec);
+      persistRecords();
+      showToast("巡檢紀錄已成功儲存至本機 LocalStorage！");
+      document.getElementById("overallNote").value = "";
+      CHECK_ITEMS.forEach((item) => {
+        document.getElementById(`note_${item.id}`).value = "";
+      });
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("確定刪除此筆巡檢紀錄？")) return;
+      records = records.filter((r) => r.id !== id);
+      persistRecords();
+      showToast("已刪除該筆紀錄");
+    }
+
+    function clearAllRecords() {
+      if (!records.length) return;
+      if (!confirm("確定清除全部本機巡檢紀錄嗎？建議先匯出 CSV 備份。")) return;
+      records = [];
+      persistRecords();
+      showToast("已清除所有本機紀錄");
+    }
+
+    function renderRecords() {
+      const total = records.length;
+      const allPass = records.filter((r) => r.items.every((i) => i.status === "合格")).length;
+      const hasImprove = records.filter((r) => r.items.some((i) => i.status === "待改善")).length;
+      const hasFail = records.filter((r) => r.items.some((i) => i.status === "不合格")).length;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAllPass").textContent = allPass;
+      document.getElementById("kpiImprove").textContent = hasImprove;
+      document.getElementById("kpiFail").textContent = hasFail;
+
+      const body = document.getElementById("recordsBody");
+      if (!records.length) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:#94a3b8;">目前尚無巡檢紀錄。請在上方表單填寫後點擊「儲存本筆巡檢紀錄」。</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = records.map((r) => {
+        const tags = r.items.map((i) => {
+          const cls = i.status === "合格" ? "tag-pass" : (i.status === "不合格" ? "tag-fail" : "tag-improve");
+          const tip = i.note ? `（${esc(i.note)}）` : "";
+          return `<div style="margin-bottom:3px;"><span class="tag ${cls}">${esc(i.status)}</span> <span style="font-size:12px;">${esc(i.title)}${tip}</span></div>`;
+        }).join("");
+        return `
+          <tr>
+            <td style="white-space:nowrap; font-family:monospace; font-weight:700;">${esc(r.checkDate)}</td>
+            <td style="font-weight:700;">${esc(r.siteName)}</td>
+            <td style="white-space:nowrap;">${esc(r.inspector)}</td>
+            <td>${tags}</td>
+            <td style="font-size:12px; color:#475569; max-width:200px;">${esc(r.overallNote) || "—"}</td>
+            <td style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord(${r.id})">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCSV() {
+      if (!records.length) {
+        showToast("目前沒有可匯出的紀錄，請先新增至少 1 筆！");
+        return;
+      }
+      const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const headers = ["檢查日期", "工地名稱", "巡檢人員"];
+      CHECK_ITEMS.forEach((item) => {
+        headers.push(item.title + "_結果");
+        headers.push(item.title + "_備註");
+      });
+      headers.push("綜合備註");
+
+      const lines = [headers.map(cell).join(",")];
+      records.forEach((r) => {
+        const row = [r.checkDate, r.siteName, r.inspector];
+        CHECK_ITEMS.forEach((ci) => {
+          const found = r.items.find((x) => x.id === ci.id);
+          row.push(found ? found.status : "");
+          row.push(found ? found.note : "");
+        });
+        row.push(r.overallNote);
+        lines.push(row.map(cell).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "B115241111楊智淵_安衛自主檢查表.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出 CSV 報表（UTF-8 BOM，Excel 可直接開啟）");
+    }
+
+    function copySummary() {
+      if (!records.length) {
+        showToast("目前沒有可複製的紀錄");
+        return;
+      }
+      const text = records.map((r) => {
+        const lines = r.items.map((i) => `- ${i.title}：${i.status}${i.note ? "（" + i.note + "）" : ""}`).join("\n");
+        return `【安衛巡檢】${r.checkDate}｜${r.siteName}｜巡檢人：${r.inspector}\n${lines}${r.overallNote ? "\n備註：" + r.overallNote : ""}`;
+      }).join("\n\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已複製文字摘要！"));
+      } else {
+        showToast("請直接匯出 CSV 報表");
+      }
+    }
+
+    setTodayDate();
+    renderCheckItems();
+    renderRecords();
+  </script>
+</body>
+</html>
